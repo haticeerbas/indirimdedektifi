@@ -1,0 +1,136 @@
+import { GoogleGenAI } from "@google/genai";
+import type { DiscountAnalysis } from "./detector";
+import { env } from "./env";
+import type { Forecast } from "./forecast";
+import { formatPct, formatTL } from "./price";
+import type { Product } from "./types";
+import { STORE_LABELS, VERDICT_LABELS } from "./types";
+
+/**
+ * YAPAY ZEKÂ KATMANI (Google Gemini)
+ *
+ * Tasarım kararı: Sayısal kararı (sahte/gerçek) yapay zekâ VERMEZ; onu
+ * test edilebilir, deterministik detector.ts verir. Yapay zekâ yalnızca
+ *  - kararı sade Türkçeyle açıklar,
+ *  - resmi şikâyet dilekçesi taslağı yazar,
+ *  - farklı mağazalardaki ürün adlarının aynı ürün olup olmadığını doğrular.
+ * Böylece "halüsinasyon" bir fiyat kararını asla değiştiremez.
+ * API anahtarı yoksa her fonksiyon şablon metne düşer, site çalışmaya devam eder.
+ */
+
+let client: GoogleGenAI | null = null;
+function ai(): GoogleGenAI | null {
+  if (!env.geminiApiKey) return null;
+  client ??= new GoogleGenAI({ apiKey: env.geminiApiKey });
+  return client;
+}
+
+export const aiEnabled = () => Boolean(env.geminiApiKey);
+
+async function generate(system: string, prompt: string, temperature = 0.4): Promise<string | null> {
+  const c = ai();
+  if (!c) return null;
+  try {
+    const res = await c.models.generateContent({
+      model: env.geminiModel,
+      contents: prompt,
+      config: { systemInstruction: system, temperature, maxOutputTokens: 1200 },
+    });
+    return res.text?.trim() || null;
+  } catch (err) {
+    console.error("[ai] Gemini hatası:", err);
+    return null;
+  }
+}
+
+const SYSTEM_BASE = `Sen "İndirim Dedektifi" adlı tüketici koruma uygulamasının asistanısın.
+Kurallar:
+- Yalnızca sana verilen sayısal verileri kullan; asla fiyat, tarih veya oran uydurma.
+- Mağazayı suçlayan kesin ifadeler kullanma ("dolandırıcı", "hile yaptı" gibi). Bunun yerine
+  "ilan edilen indirim kayıtlı fiyat geçmişimizle uyuşmuyor" gibi ölçülü ifadeler kullan.
+- Türkçe, sade ve kısa yaz. Markdown başlığı kullanma.`;
+
+function facts(product: Product, a: DiscountAnalysis, f?: Forecast) {
+  return JSON.stringify(
+    {
+      urun: product.title,
+      magaza: STORE_LABELS[product.store],
+      karar: VERDICT_LABELS[a.verdict],
+      guncel_fiyat: a.price,
+      ustu_cizili_fiyat: a.listPrice,
+      iddia_edilen_indirim: a.claimedPct === null ? null : Math.round(a.claimedPct * 100) + "%",
+      yasal_referans_fiyat_son30gun_en_dusuk: a.referencePrice,
+      referans_tarihi: a.referenceAt?.slice(0, 10) ?? null,
+      gercek_indirim: a.realPct === null ? null : Math.round(a.realPct * 100) + "%",
+      indirim_baslangici: a.discountStartedAt?.slice(0, 10) ?? null,
+      once_zam_yapildi: a.priceHike ? { eski: a.priceHike.fromPrice, zamli: a.priceHike.toPrice } : null,
+      ustu_cizili_fiyat_hic_uygulanmadi: a.listPriceNeverCharged,
+      veri_gun_sayisi: a.coverageDays,
+      tahmin: f ? { oneri: f.action, guven: f.confidence, gerekceler: f.reasons } : undefined,
+    },
+    null,
+    1,
+  );
+}
+
+/** Ürün sayfasındaki "Dedektifin notu" metni. */
+export async function explainAnalysis(product: Product, a: DiscountAnalysis, f: Forecast): Promise<{ text: string; byAi: boolean }> {
+  const out = await generate(
+    SYSTEM_BASE,
+    `Aşağıdaki analiz verisini bir tüketiciye 3-4 cümleyle açıkla. Önce indirimin gerçek olup olmadığını,
+sonra bunun nedenini, en sonda da "şimdi almalı mı, beklemeli mi" önerisini gerekçesiyle söyle.
+Veri:\n${facts(product, a, f)}`,
+  );
+  if (out) return { text: out, byAi: true };
+  const advice =
+    f.action === "al" ? "Fiyat geçmişine göre şu an iyi bir alım zamanı." : f.action === "bekle" ? "Fiyat geçmişine göre beklemek daha mantıklı görünüyor." : "Net bir alım sinyali yok.";
+  return { text: `${a.summary} ${advice}`, byAi: false };
+}
+
+/** Ticaret Bakanlığı'na iletilebilecek şikâyet dilekçesi taslağı. */
+export async function complaintDraft(product: Product, a: DiscountAnalysis): Promise<{ text: string; byAi: boolean }> {
+  const out = await generate(
+    SYSTEM_BASE,
+    `Aşağıdaki veriye dayanarak, tüketicinin T.C. Ticaret Bakanlığı'na iletebileceği resmi ve kısa bir şikâyet
+dilekçesi taslağı yaz. Dilekçede: ürün ve bağlantı, ilan edilen indirim, kayıtlı fiyat geçmişine göre son 30 günün
+en düşük fiyatı ve tarihi, Fiyat Etiketi Yönetmeliği ile Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği'ndeki
+"indirimden önceki fiyat, son 30 gün içinde uygulanan en düşük fiyattır" kuralına atıf ve incelenme talebi olsun.
+Ad, soyad, T.C. kimlik no gibi kişisel alanları [AD SOYAD] gibi köşeli parantezli yer tutucu bırak.
+Bağlantı: ${product.url}
+Veri:\n${facts(product, a)}`,
+    0.3,
+  );
+  if (out) return { text: out, byAi: true };
+  return { text: complaintTemplate(product, a), byAi: false };
+}
+
+export function complaintTemplate(product: Product, a: DiscountAnalysis): string {
+  const today = new Date().toLocaleDateString("tr-TR");
+  return `T.C. TİCARET BAKANLIĞI
+Tüketicinin Korunması ve Piyasa Gözetimi Genel Müdürlüğü'ne
+
+Konu: İndirimli satış reklamında yanıltıcı indirim oranı hakkında
+
+${STORE_LABELS[product.store]} üzerinde satılan "${product.title}" ürünü (${product.url}) için ${formatPct(a.claimedPct)} indirim ilan edilmekte ve üstü çizili fiyat ${formatTL(a.listPrice)} olarak gösterilmektedir.
+
+Tuttuğum fiyat kayıtlarına göre aynı ürün, indirimin başladığı ${a.discountStartedAt ? new Date(a.discountStartedAt).toLocaleDateString("tr-TR") : "—"} tarihinden önceki 30 gün içinde ${a.referenceAt ? new Date(a.referenceAt).toLocaleDateString("tr-TR") : "—"} tarihinde ${formatTL(a.referencePrice)} fiyatla satılmıştır. Güncel fiyat ${formatTL(a.price)} olup bu referansa göre gerçek indirim oranı ${formatPct(Math.max(0, a.realPct ?? 0))} düzeyindedir.
+
+Fiyat Etiketi Yönetmeliği ve Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği uyarınca indirimden önceki fiyatın, indirimin uygulandığı tarihten önceki 30 gün içinde uygulanan en düşük fiyat olması gerekmektedir. İlan edilen indirimin bu kurala uygunluğunun incelenmesini arz ederim.
+
+Ek: Fiyat geçmişi grafiği
+
+${today}
+[AD SOYAD]
+[İLETİŞİM BİLGİSİ]`;
+}
+
+/** İki ürün adının aynı ürünü (aynı model/kapasite/renk) anlatıp anlatmadığını sorar. */
+export async function confirmSameProduct(a: string, b: string): Promise<boolean | null> {
+  const out = await generate(
+    "Sen bir e-ticaret ürün eşleştirme uzmanısın. Sadece EVET ya da HAYIR yanıtla.",
+    `Bu iki ilan aynı ürünü mü (aynı marka, model, kapasite/boyut) satıyor? Renk farkı önemsiz.\n1) ${a}\n2) ${b}`,
+    0,
+  );
+  if (!out) return null;
+  return /^evet/i.test(out.trim());
+}

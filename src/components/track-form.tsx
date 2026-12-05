@@ -1,0 +1,69 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+/** Ürün bağlantısını yapıştırıp takibe alma formu. */
+export function TrackForm({ initialUrl = "", size = "lg", loggedIn }: { initialUrl?: string; size?: "lg" | "md"; loggedIn: boolean }) {
+  const router = useRouter();
+  const [url, setUrl] = useState(initialUrl);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!loggedIn) {
+      router.push(`/giris?ekle=${encodeURIComponent(url)}`);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Bir sorun oluştu.");
+      router.push(`/urun/${data.productId}`);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bir sorun oluştu.");
+      setBusy(false);
+    }
+  }
+
+  const h = size === "lg" ? "h-14 text-[1.05rem]" : "h-11";
+  return (
+    <form onSubmit={submit} className="w-full" noValidate>
+      <label htmlFor="track-url" className="sr-only">
+        Ürün bağlantısı
+      </label>
+      <div className="flex flex-col sm:flex-row gap-2">
+        <input
+          id="track-url"
+          type="url"
+          inputMode="url"
+          required
+          placeholder="https://www.trendyol.com/… ürün bağlantısı"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "track-error" : undefined}
+          className={`${h} flex-1 min-w-0 rounded-xl border border-line bg-surface px-4 placeholder:text-muted/70 focus:border-ink focus:outline-none focus-visible:outline-[3px] focus-visible:outline-link`}
+        />
+        <button
+          type="submit"
+          disabled={busy || url.trim().length < 8}
+          className={`${h} rounded-xl bg-ink text-white font-semibold px-6 hover:bg-ink-2 disabled:opacity-50 disabled:cursor-not-allowed`}
+        >
+          {busy ? "Sayfa okunuyor…" : "İndirimi kontrol et"}
+        </button>
+      </div>
+      <p id="track-error" role="alert" className={`mt-2 text-sm ${error ? "text-fake" : "text-muted"}`}>
+        {error ?? "Trendyol ve Amazon.com.tr ürün sayfaları. Ürün takibe alınır, fiyatı her 3 saatte bir kontrol edilir."}
+      </p>
+    </form>
+  );
+}

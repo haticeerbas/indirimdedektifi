@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import { FAKE_TOLERANCE, INFLATION_GAP, LEGAL_WINDOW_DAYS, MIN_COVERAGE_DAYS } from "@/lib/detector";
+
+export const metadata: Metadata = { title: "Nasıl çalışır" };
+
+export default function MethodPage() {
+  return (
+    <article className="mx-auto max-w-3xl px-5 pt-12 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-14 [&_h2]:mb-4 [&_p]:text-ink-2 [&_p]:mt-4 [&_li]:text-ink-2">
+      <h1 className="text-4xl sm:text-5xl font-extrabold">Nasıl çalışır</h1>
+      <p className="text-lg">
+        İndirim Dedektifi bir ürünün fiyatını düzenli olarak kaydeder ve mağaza indirim ilan ettiğinde bu iddiayı yasal kurala göre
+        kontrol eder. Aşağıda kuralı, algoritmayı ve bilinen sınırlarımızı anlatıyoruz.
+      </p>
+
+      <h2>Yasal kural</h2>
+      <p>
+        Ticaret Bakanlığı&apos;nın 2022&apos;de Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği ile Fiyat Etiketi Yönetmeliği&apos;nde
+        yaptığı değişikliğe göre, indirimli satışta &quot;indirimden önceki fiyat&quot;, indirimin uygulandığı tarihten önceki{" "}
+        {LEGAL_WINDOW_DAYS} gün içinde uygulanan en düşük fiyattır. Yani bir ürünün fiyatını önce artırıp sonra &quot;indirim&quot; diye eski
+        fiyatına döndürmek, indirim sayılmaz.
+      </p>
+
+      <h2>Sahte indirim algoritması</h2>
+      <ol className="list-decimal pl-5 space-y-3 mt-4">
+        <li>
+          <strong className="text-ink">İndirimin başlangıcını buluruz.</strong> Aynı üstü çizili fiyatın kesintisiz göründüğü ilk kayıt,
+          indirimin başladığı andır.
+        </li>
+        <li>
+          <strong className="text-ink">Yasal pencereyi çıkarırız.</strong> Başlangıçtan önceki {LEGAL_WINDOW_DAYS} günün kayıtlarını alırız.
+          Pencere başlamadan önceki son fiyat da pencerenin ilk gününde geçerli olduğu için hesaba katılır.
+        </li>
+        <li>
+          <strong className="text-ink">Referans fiyatı hesaplarız.</strong> Penceredeki en düşük fiyat, yasal referanstır. Gerçek indirim =
+          (referans − güncel fiyat) ÷ referans.
+        </li>
+        <li>
+          <strong className="text-ink">Karar veririz.</strong> Gerçek indirim %{FAKE_TOLERANCE * 100} veya altındaysa{" "}
+          <em>sahte</em>; mağazanın iddiasından {INFLATION_GAP * 100} puan ya da daha fazla düşükse veya iddianın yarısından azsa{" "}
+          <em>şişirilmiş</em>; aksi halde <em>gerçek</em>. İndirimden önce {MIN_COVERAGE_DAYS} günden az kaydımız varsa karar vermeyiz.
+        </li>
+        <li>
+          <strong className="text-ink">Ek kanıt toplarız.</strong> İndirimden kısa süre önce en az %15&apos;lik bir zam yapıldıysa (&quot;önce
+          bindirim sonra indirim&quot;) ve üstü çizili fiyat pencerede hiç uygulanmadıysa bunu ayrıca gösteririz.
+        </li>
+      </ol>
+      <p>Algoritma deterministiktir ve birim testleriyle doğrulanır; aynı fiyat geçmişi her zaman aynı kararı verir.</p>
+
+      <h2>&quot;Şimdi al mı, bekle mi?&quot; modeli</h2>
+      <p>
+        Açıklanabilir, puan tabanlı bir istatistik modeli kullanıyoruz. Fiyatın kayıtlı geçmişteki yüzdelik konumu, son iki haftanın eğilimi
+        (doğrusal regresyon eğimi), yaklaşan büyük kampanya dönemleri (11.11, Efsane Cuma, yılbaşı, Prime Day…) ve indirimin yanıltıcı olup
+        olmadığı artı veya eksi puan üretir. Her öneri gerekçeleriyle ve bir güven puanıyla birlikte gösterilir; veri azsa model nötr kalır.
+      </p>
+
+      <h2>Yapay zekânın rolü</h2>
+      <p>
+        Kararı yapay zekâ vermez. Google Gemini; sayısal analizi sade bir dille açıklamak, şikâyet dilekçesi taslağı yazmak ve farklı
+        mağazalardaki ürün adlarının aynı ürüne ait olup olmadığını doğrulamak için kullanılır. Böylece olası bir yapay zekâ hatası bir fiyat
+        kararını değiştiremez. Yapay zekâ çıktıları önbelleğe alınır; fiyat değişmedikçe yeniden üretilmez.
+      </p>
+
+      <h2>Veri toplama</h2>
+      <p>
+        Takip edilen ürünler her 3 saatte bir, istekler arasında birkaç saniye beklenerek sırayla kontrol edilir. Fiyat değişmediyse günde
+        bir kayıt yazılır. Ürün sayfalarındaki yapılandırılmış veri (schema.org) ve sayfaya gömülü ürün bilgisi okunur.
+      </p>
+
+      <h2>Bilinen sınırlar</h2>
+      <ul className="list-disc pl-5 space-y-2 mt-4">
+        <li>Fiyatı yalnızca kontrol ettiğimiz anlarda görürüz; birkaç saat süren bir fiyat değişikliğini kaçırabiliriz.</li>
+        <li>Bir ürün takibe alınmadan önceki fiyatlarını bilmeyiz; bu yüzden yeni eklenen ürünler için ilk günlerde karar veremeyiz.</li>
+        <li>Mağazalar sayfa yapısını değiştirdiğinde fiyat okuma geçici olarak bozulabilir; bot korumaları bazı istekleri engelleyebilir.</li>
+        <li>Sepette uygulanan kuponlar ve kişiye özel fiyatlar görünmez; yalnızca herkese gösterilen fiyatı kaydederiz.</li>
+        <li>Endeks, kullanıcıların takibe aldığı ürünlerden oluşur; mağazanın tüm kataloğunu temsil etmez.</li>
+        <li>Bu site hukuki tavsiye vermez. Kararlar bir şikâyete dayanak olabilecek kayıtlardır, kesin hüküm değildir.</li>
+      </ul>
+    </article>
+  );
+}

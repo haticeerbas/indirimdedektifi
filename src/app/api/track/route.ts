@@ -1,0 +1,50 @@
+import { z } from "zod";
+import { currentUser, repo } from "@/lib/repo";
+import { BlockedError, normalizeProductUrl, ParseError, scrapeProduct, UnsupportedUrlError } from "@/lib/scrapers";
+
+const Body = z.object({ url: z.string().min(8).max(2000) });
+
+/** Bağlantıyı takibe alır: sayfayı okur, ürünü kaydeder, kullanıcıya takip oluşturur. */
+export async function POST(req: Request) {
+  const user = await currentUser();
+  if (!user) return Response.json({ error: "Takibe almak için giriş yapın." }, { status: 401 });
+
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Bir ürün bağlantısı yapıştırın." }, { status: 400 });
+
+  try {
+    const n = normalizeProductUrl(parsed.data.url);
+    // Ürün sistemde zaten varsa siteyi tekrar yormadan takibe ekle
+    const existing = await repo.findByExternal(n.store, n.externalId);
+    if (existing) {
+      await repo.trackProduct(user.id, {
+        store: existing.store,
+        externalId: existing.externalId,
+        canonicalUrl: existing.url,
+        title: existing.title,
+        brand: existing.brand,
+        imageUrl: existing.imageUrl,
+        category: existing.category,
+        price: existing.currentPrice,
+        listPrice: existing.listPrice,
+        currency: existing.currency,
+        inStock: existing.inStock,
+      });
+      return Response.json({ productId: existing.id, existed: true });
+    }
+    const scraped = await scrapeProduct(n.canonicalUrl);
+    const { productId } = await repo.trackProduct(user.id, scraped);
+    return Response.json({ productId, existed: false });
+  } catch (err) {
+    if (err instanceof UnsupportedUrlError) return Response.json({ error: err.message }, { status: 400 });
+    if (err instanceof BlockedError)
+      return Response.json(
+        { error: "Mağaza şu an isteğimizi engelledi. Birkaç dakika sonra tekrar deneyin." },
+        { status: 503 },
+      );
+    if (err instanceof ParseError)
+      return Response.json({ error: `${err.message} Mağaza sayfa yapısını değiştirmiş olabilir.` }, { status: 422 });
+    console.error("[track]", err);
+    return Response.json({ error: "Ürün sayfası okunamadı. Bağlantıyı kontrol edip tekrar deneyin." }, { status: 502 });
+  }
+}

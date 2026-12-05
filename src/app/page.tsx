@@ -1,69 +1,116 @@
-import Image from "next/image";
+import Link from "next/link";
+import { TrackForm } from "@/components/track-form";
+import { DiscountBar, ProductThumb, VerdictBadge, VerdictTag } from "@/components/verdict";
+import { latestCatches } from "@/lib/indexes";
+import { formatPct, formatTL } from "@/lib/price";
+import { currentUser, repo } from "@/lib/repo";
+import { STORE_LABELS } from "@/lib/types";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [user, stats, rows] = await Promise.all([currentUser(), repo.stats(), repo.analysesWithProducts()]);
+  const catches = latestCatches(rows, 5);
+  const misleadingShare = stats.claims ? stats.misleading / stats.claims : null;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      {/* HERO: soru + bağlantı kutusu; sağda imza öğesi olan etiket bir kez "düzeltilir" */}
+      <section className="mx-auto max-w-6xl px-5 pt-14 pb-20 grid gap-14 lg:grid-cols-[1.15fr_1fr] items-center">
+        <div>
+          <h1 className="text-[2.6rem] sm:text-[3.4rem] font-extrabold max-w-[14ch]">Bu indirim gerçek mi?</h1>
+          <p className="mt-5 text-lg text-ink-2 max-w-[52ch]">
+            Yasaya göre indirim, son 30 günün en düşük fiyatından hesaplanmalı. Ürün bağlantısını yapıştırın; fiyatını takip edelim,
+            ilan edilen indirimi bu kurala göre kontrol edelim ve gerçekten düştüğünde size e-posta gönderelim.
           </p>
+          <div className="mt-8 max-w-xl">
+            <TrackForm loggedIn={Boolean(user)} />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="flex justify-center lg:justify-end pb-8">
+          <VerdictTag verdict="fake" claimedPct={0.5} realPct={0.03} listPrice={3999} price={1999} animate />
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* SON YAKALANANLAR */}
+      <section className="bg-surface border-y border-line">
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <h2 className="text-3xl font-bold">Son yakalanan yanıltıcı indirimler</h2>
+              <p className="text-ink-2 mt-2 max-w-[60ch]">
+                {misleadingShare !== null ? (
+                  <>
+                    Son 30 günün en düşük fiyatına göre yanıltıcı çıkan indirim iddiaları:{" "}
+                    <strong className="num">{formatPct(misleadingShare)}</strong>{" "}
+                    <span className="num text-muted">
+                      ({stats.claims} iddiadan {stats.misleading} tanesi)
+                    </span>
+                    .
+                  </>
+                ) : (
+                  "Ürünler takibe alındıkça yanıltıcı indirimler burada listelenecek."
+                )}
+              </p>
+            </div>
+            <Link href="/endeks" className="text-link font-medium hover:underline">
+              Sahte İndirim Endeksi&apos;ni gör
+            </Link>
+          </div>
+
+          {catches.length ? (
+            <ul className="divide-y divide-line-soft">
+              {catches.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/urun/${p.id}`} className="grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_15rem] gap-x-4 gap-y-3 py-5 items-center group">
+                    <ProductThumb title={p.title} imageUrl={p.imageUrl} />
+                    <div className="min-w-0">
+                      <p className="font-medium truncate group-hover:underline">{p.title}</p>
+                      <p className="text-sm text-muted mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>{STORE_LABELS[p.store]}</span>
+                        <span className="num">{formatTL(p.currentPrice)}</span>
+                        <VerdictBadge verdict={p.analysis!.verdict} />
+                      </p>
+                    </div>
+                    <div className="col-span-2 sm:col-span-1">
+                      <DiscountBar claimedPct={p.analysis!.claimedPct} realPct={p.analysis!.realPct} />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-ink-2">Henüz yanıltıcı indirim yakalanmadı.</p>
+          )}
+        </div>
+      </section>
+
+      {/* NASIL ÇALIŞIR: gerçek bir sıra olduğu için numaralı */}
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <h2 className="text-3xl font-bold mb-10">Nasıl çalışır</h2>
+        <ol className="grid gap-10 md:grid-cols-3">
+          {[
+            ["Bağlantıyı yapıştırın", "Trendyol ya da Amazon.com.tr ürün sayfasının adresini girin. Ürünün fiyatını ve üstü çizili fiyatını okuruz."],
+            ["Fiyatı kayda alırız", "Fiyat her 3 saatte bir kontrol edilir ve zaman serisi olarak saklanır. Kanıt, kendi kaydımızdır."],
+            ["İddiayı yasayla karşılaştırırız", "İndirim başladığında, önceki 30 günün en düşük fiyatını bulur; gerçek indirimi hesaplar, yanıltıcıysa e-postayla bildiririz."],
+          ].map(([t, d], i) => (
+            <li key={t} className="grid grid-cols-[auto_1fr] gap-4">
+              <span className="font-display text-4xl font-extrabold text-tag-deep num leading-none">{i + 1}</span>
+              <div>
+                <h3 className="text-xl font-bold">{t}</h3>
+                <p className="text-ink-2 mt-2">{d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-12 text-ink-2 max-w-[70ch]">
+          Şu ana kadar <strong className="num">{stats.products.toLocaleString("tr-TR")}</strong> ürün için{" "}
+          <strong className="num">{stats.snapshots.toLocaleString("tr-TR")}</strong> fiyat kaydı tuttuk.{" "}
+          <Link href="/metodoloji" className="text-link hover:underline">
+            Yöntemi ve bilinen sınırları okuyun.
+          </Link>
+        </p>
+      </section>
+    </>
   );
 }

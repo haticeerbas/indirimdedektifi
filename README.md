@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# İndirim Dedektifi
 
-## Getting Started
+**Bu indirim gerçek mi?** Trendyol ve Amazon.com.tr ürünlerinin fiyatını takip eden, ilan edilen indirimi yasal kurala göre (indirimden önceki **30 günün en düşük fiyatı**) denetleyen ve sahte indirimleri yakalayan bir web uygulaması.
 
-First, run the development server:
+> Yapay Zekâ Destekli Kodlama dersi dönem sonu projesi. Ekip: **Hatice ERBAŞ** ve **Arzu ALCA** (Büyük Veri Analistliği).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Özellikler
+
+| Özellik | Açıklama |
+|---|---|
+| Fiyat takibi | Bağlantıyı yapıştırın; fiyat her 3 saatte bir kaydedilir |
+| **Sahte indirim tespiti** | İddia edilen indirim, son 30 günün en düşük fiyatıyla karşılaştırılır: *gerçek / şişirilmiş / sahte* |
+| "Önce bindirim sonra indirim" | İndirimden önce yapılan zam ve hiç uygulanmamış liste fiyatı ayrıca işaretlenir |
+| Şimdi al mı, bekle mi? | Fiyatın geçmişteki konumu, eğilim ve kampanya takvimine dayalı açıklanabilir tahmin |
+| E-posta bildirimi | Hedef fiyat, %3+ düşüş ve yanıltıcı indirim uyarıları |
+| Yapay zekâ notu | Gemini, sayısal analizi sade Türkçeyle açıklar |
+| Şikâyet dilekçesi | Ticaret Bakanlığı'na iletilebilecek taslak, fiyat kanıtıyla |
+| Mağazalar arası eşleştirme | Aynı ürünün diğer mağazadaki fiyatı |
+| Sahte İndirim Endeksi | Mağaza ve kategori bazında yanıltıcı indirim oranları |
+| Tarayıcı eklentisi | Ürün sayfasında "Gerçek indirim: %3" rozeti |
+
+## Mimari
+
+```
+Tarayıcı ──► Next.js (Vercel) ──► Supabase Postgres (RLS)
+                │                       ▲
+                ├─ Gemini API           │
+                └─ Resend (e-posta)     │
+GitHub Actions (her 3 saat) ── scripts/collect.ts ──┘
+   └─ Trendyol / Amazon ürün sayfalarını okur, analiz eder, bildirim yollar
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `src/lib/detector.ts`: sahte indirim motoru (deterministik, test edilmiş)
+- `src/lib/forecast.ts`: al/bekle modeli
+- `src/lib/scrapers/`: Trendyol ve Amazon fiyat okuyucuları
+- `src/lib/collector.ts`: toplama, kaydetme, bildirim
+- `src/lib/ai.ts`: Gemini entegrasyonu (anahtar yoksa şablon metne düşer)
+- `supabase/schema.sql`: tablolar ve satır düzeyi güvenlik kuralları
+- `extension/`: Chrome eklentisi
+- `test/`: birim testleri (`npm test`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Hızlı başlangıç (demo modu)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+http://localhost:3000 adresini açın. Supabase bilgisi girilmediği için site **demo modunda**, örnek verilerle çalışır.
 
-To learn more about Next.js, take a look at the following resources:
+## Gerçek kurulum (yaklaşık 20 dakika, hepsi ücretsiz)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Supabase (veritabanı ve giriş)
+1. https://supabase.com adresinde yeni proje açın (bölge: Frankfurt).
+2. **SQL Editor** > **New query**: `supabase/schema.sql` dosyasının tamamını yapıştırıp **Run**'a basın.
+3. **Authentication** > **URL Configuration**: *Site URL* alanına sitenin adresini (önce `http://localhost:3000`, yayına alınca Vercel adresi) yazın. *Redirect URLs* alanına `http://localhost:3000/**` ve `https://<vercel-adresiniz>/**` ekleyin.
+4. **Project Settings** > **API**: URL, anon ve service_role anahtarlarını kopyalayın.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Ortam değişkenleri
+`.env.example` dosyasını `.env.local` adıyla kopyalayıp doldurun. Gemini anahtarını https://aistudio.google.com/apikey adresinden, Resend anahtarını https://resend.com adresinden alabilirsiniz. İkisi de isteğe bağlıdır.
 
-## Deploy on Vercel
+### 3. Vercel'e yayınlama
+1. https://vercel.com adresinde GitHub ile giriş yapın > **Add New Project** > bu repoyu seçin.
+2. **Environment Variables** bölümüne `.env.local` içindeki değerleri girin (`NEXT_PUBLIC_SITE_URL` = Vercel adresiniz).
+3. **Deploy**. Yayın adresini Supabase'deki Site URL alanına da yazın.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 4. Zamanlanmış toplayıcı (GitHub Actions)
+GitHub reposunda **Settings** > **Secrets and variables** > **Actions** > **New repository secret** ile şunları ekleyin:
+`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `ALERT_FROM_EMAIL`, `GEMINI_API_KEY`, `NEXT_PUBLIC_SITE_URL`.
+Ardından **Actions** sekmesinden "Fiyat toplayıcı" iş akışını **Run workflow** ile bir kez elle çalıştırın. Sonraki çalıştırmalar her 3 saatte bir kendiliğinden yapılır.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> **Önemli:** Mağazalar bulut sunucularından gelen istekleri zaman zaman engelleyebilir. GitHub Actions kayıtlarında "engellendi" sayısı yüksekse toplayıcıyı kendi bilgisayarınızda `npm run collect` ile çalıştırın (Windows Görev Zamanlayıcı ile otomatikleştirilebilir).
+
+### 5. Tarayıcı eklentisi
+1. `extension/config.js` içindeki adresi Vercel adresinizle değiştirin.
+2. Chrome'da `chrome://extensions` > **Geliştirici modu** > **Paketlenmemiş öğe yükle** > `extension` klasörünü seçin.
+3. Bir Trendyol veya Amazon ürün sayfası açın; sağ altta rozet görünür.
+
+## Komutlar
+
+| Komut | İş |
+|---|---|
+| `npm run dev` | Geliştirme sunucusu |
+| `npm test` | Birim testleri (tespit motoru, okuyucular, bildirim kuralları) |
+| `npm run build` | Üretim derlemesi |
+| `npm run collect` | Toplayıcıyı elle çalıştırır |
+| `npm run typecheck` | TypeScript tip kontrolü |
+
+## Fiyat okuyucu bozulursa
+Mağazalar sayfa yapısını değiştirebilir. Ürün sayfasını tarayıcıda açıp **Farklı kaydet** ile `test/fixtures/` klasörüne kaydedin, `test/scrapers.test.ts` dosyasına bir test ekleyin ve `src/lib/scrapers/` altındaki seçicileri test geçene kadar güncelleyin.
+
+## Lisans ve sorumluluk
+Eğitim amaçlı bir projedir. Hukuki tavsiye vermez; kararlar yalnızca uygulamanın kaydettiği fiyat geçmişine dayanır.

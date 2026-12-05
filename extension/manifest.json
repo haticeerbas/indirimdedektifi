@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "İndirim Dedektifi",
+  "version": "1.0.0",
+  "description": "Trendyol ve Amazon.com.tr ürün sayfalarında ilan edilen indirimin gerçek olup olmadığını gösterir.",
+  "icons": { "128": "icon128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.trendyol.com/*", "https://www.amazon.com.tr/*"],
+      "js": ["config.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": ["https://*.vercel.app/*"]
+}
