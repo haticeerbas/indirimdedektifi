@@ -1,6 +1,6 @@
 import type { ScrapedProduct } from "../types";
 import { parseAmazon } from "./amazon";
-import { BlockedError } from "./errors";
+import { BlockedError, ParseError } from "./errors";
 import { parseTrendyol } from "./trendyol";
 import { normalizeProductUrl } from "./url";
 
@@ -40,7 +40,19 @@ export async function fetchHtml(url: string, timeoutMs = 15000): Promise<string>
 export async function scrapeProduct(rawUrl: string): Promise<ScrapedProduct> {
   const n = normalizeProductUrl(rawUrl);
   const html = await fetchHtml(n.canonicalUrl);
-  return parseHtml(n.store, html, n.canonicalUrl, n.externalId);
+  try {
+    return parseHtml(n.store, html, n.canonicalUrl, n.externalId);
+  } catch (err) {
+    // Hata ayıklamayı kolaylaştırmak için hangi sayfanın geldiğini mesaja ekle
+    if (err instanceof ParseError) throw new ParseError(`${err.message} (gelen sayfa: ${describePage(html)})`);
+    throw err;
+  }
+}
+
+/** İndirilen sayfanın kısa tarifi: başlık ve uzunluk (kişisel veri içermez). */
+export function describePage(html: string): string {
+  const title = html.match(/<title[^>]*>([^<]{0,120})/i)?.[1]?.trim() ?? "başlık yok";
+  return `"${title}", ${html.length} karakter`;
 }
 
 export function parseHtml(store: ScrapedProduct["store"], html: string, canonicalUrl: string, externalId: string) {

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { env, isDemoMode } from "@/lib/env";
+import { describePage, fetchHtml, normalizeProductUrl, parseHtml } from "@/lib/scrapers";
 
 /**
  * Kurulum kontrolü: hangi ortam değişkenlerinin tanımlı olduğunu yalnızca
@@ -7,9 +8,14 @@ import { env, isDemoMode } from "@/lib/env";
  */
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+  // ?test=<ürün bağlantısı>: sunucunun o sayfayı nasıl gördüğünü gösterir.
+  // Yalnızca Trendyol/Amazon ürün adresleri kabul edilir (keyfi adres indirilmez).
+  const testUrl = new URL(req.url).searchParams.get("test");
+  if (testUrl) return Response.json(await scrapeTest(testUrl));
   const db = isDemoMode ? null : await dbCheck();
   return Response.json({
+    bolge: process.env.VERCEL_REGION ?? "yerel",
     veritabani: db,
     mod: isDemoMode ? "demo" : "gercek",
     NEXT_PUBLIC_SUPABASE_URL: Boolean(env.supabaseUrl),
@@ -52,3 +58,23 @@ async function dbCheck() {
 }
 
 const kind = (k: string) => (k.startsWith("sb_publishable_") ? "publishable" : k.startsWith("sb_secret_") ? "secret" : k.startsWith("eyJ") ? "legacy-jwt" : "tanınmayan");
+
+async function scrapeTest(raw: string) {
+  try {
+    const n = normalizeProductUrl(raw);
+    const html = await fetchHtml(n.canonicalUrl);
+    const out: Record<string, unknown> = { bolge: process.env.VERCEL_REGION ?? "yerel", sayfa: describePage(html) };
+    try {
+      const p = parseHtml(n.store, html, n.canonicalUrl, n.externalId);
+      out.sonuc = { baslik: p.title, fiyat: p.price, ustuCizili: p.listPrice, stok: p.inStock };
+    } catch (e) {
+      out.hata = e instanceof Error ? e.message : String(e);
+      out.isaretler = Object.fromEntries(
+        ["sellingPrice", "application/ld+json", "__envoy", "__PRODUCT_DETAIL_APP_INITIAL_STATE__", "captcha", "challenge"].map((k) => [k, html.includes(k)]),
+      );
+    }
+    return out;
+  } catch (e) {
+    return { bolge: process.env.VERCEL_REGION ?? "yerel", hata: e instanceof Error ? e.message : String(e) };
+  }
+}
