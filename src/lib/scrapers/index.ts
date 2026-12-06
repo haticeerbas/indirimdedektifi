@@ -12,6 +12,21 @@ const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 /** Sayfanın HTML'ini indirir. Bot koruması sezilirse BlockedError fırlatır. */
+/**
+ * Mağazaya "Türkiye mağazası, Türkçe" olduğumuzu bildiren bölge çerezleri.
+ * Kişisel veri değildir; bunlar olmadan Trendyol yurt dışındaki sunuculara
+ * (Vercel, GitHub Actions) uluslararası mağazayı ya da 404 döndürür.
+ */
+const REGION_COOKIES: Record<string, string> = {
+  "trendyol.com": "platform=web; storefrontId=1; countryCode=TR; language=tr",
+  "amazon.com.tr": "i18n-prefs=TRY; lc-acbtr=tr_TR",
+};
+
+function regionCookie(url: string): string | undefined {
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  return REGION_COOKIES[host];
+}
+
 export async function fetchHtml(url: string, timeoutMs = 15000): Promise<string> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -24,12 +39,13 @@ export async function fetchHtml(url: string, timeoutMs = 15000): Promise<string>
         Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.6",
         "Cache-Control": "no-cache",
+        ...(regionCookie(url) ? { Cookie: regionCookie(url)! } : {}),
       },
     });
     if (res.status === 403 || res.status === 429 || res.status === 503) {
       throw new BlockedError(`Site isteği reddetti (HTTP ${res.status}).`);
     }
-    if (!res.ok) throw new Error(`Sayfa indirilemedi (HTTP ${res.status}).`);
+    if (!res.ok) throw new Error(`Sayfa indirilemedi (HTTP ${res.status}${res.url !== url ? `, yönlendirildi: ${new URL(res.url).pathname.slice(0, 60)}` : ""}).`);
     return await res.text();
   } finally {
     clearTimeout(timer);
