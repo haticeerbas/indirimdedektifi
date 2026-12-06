@@ -125,3 +125,13 @@ create policy "own watches" on public.watches for all
 drop policy if exists "own alerts" on public.alerts;
 create policy "own alerts" on public.alerts for select using (auth.uid() = user_id);
 -- ai_cache: politika yok => yalnızca service role erişir.
+
+-- ===================== TABLO İZİNLERİ =====================
+-- Yeni Supabase projeleri tablolara erişim iznini kendiliğinden vermiyor.
+-- RLS kuralları yine geçerlidir; bu satırlar yalnızca rollerin tabloya erişebilmesini sağlar.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.products, public.price_snapshots, public.analyses, public.verdict_log to anon, authenticated;
+grant select, insert, update, delete on public.watches to authenticated;
+grant select on public.alerts to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
