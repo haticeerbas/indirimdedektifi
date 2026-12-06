@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { env, isDemoMode } from "@/lib/env";
 
 /**
@@ -6,8 +7,10 @@ import { env, isDemoMode } from "@/lib/env";
  */
 export const dynamic = "force-dynamic";
 
-export function GET() {
+export async function GET() {
+  const db = isDemoMode ? null : await dbCheck();
   return Response.json({
+    veritabani: db,
     mod: isDemoMode ? "demo" : "gercek",
     NEXT_PUBLIC_SUPABASE_URL: Boolean(env.supabaseUrl),
     supabaseUrlBicimi: env.supabaseUrl ? /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(env.supabaseUrl) : null,
@@ -29,3 +32,23 @@ function urlHint(u: string): string {
   if (!u.startsWith("https://")) return "https:// ile başlamıyor";
   return "biçim tanınmadı; Project Settings > Data API > Project URL değerini kopyalayın";
 }
+
+/** Her iki anahtarla küçük bir sorgu dener; yalnızca başarı ve hata mesajını döndürür. */
+async function dbCheck() {
+  const test = async (key: string) => {
+    try {
+      const c = createClient(env.supabaseUrl, key, { auth: { persistSession: false } });
+      const { error } = await c.from("products").select("id", { count: "exact", head: true });
+      return error ? `hata: ${error.message || error.code || "bilinmiyor"}` : "tamam";
+    } catch (e) {
+      return `hata: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  };
+  return {
+    anonAnahtar: await test(env.supabaseAnonKey),
+    gizliAnahtar: await test(env.supabaseServiceKey),
+    anahtarTurleri: `${kind(env.supabaseAnonKey)} + ${kind(env.supabaseServiceKey)}`,
+  };
+}
+
+const kind = (k: string) => (k.startsWith("sb_publishable_") ? "publishable" : k.startsWith("sb_secret_") ? "secret" : k.startsWith("eyJ") ? "legacy-jwt" : "tanınmayan");
