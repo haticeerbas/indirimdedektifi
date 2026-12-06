@@ -13,8 +13,6 @@ export async function GET(req: Request) {
   // Yalnızca Trendyol/Amazon ürün adresleri kabul edilir (keyfi adres indirilmez).
   const testUrl = new URL(req.url).searchParams.get("test");
   if (testUrl) return Response.json(await scrapeTest(testUrl));
-  // ?probe=1: yeni mağaza adaylarının sunucumuza sayfa verip vermediğini sabit örnek adreslerle dener.
-  if (new URL(req.url).searchParams.get("probe")) return Response.json(await probeStores());
   const db = isDemoMode ? null : await dbCheck();
   return Response.json({
     bolge: process.env.VERCEL_REGION ?? "yerel",
@@ -79,38 +77,4 @@ async function scrapeTest(raw: string) {
   } catch (e) {
     return { bolge: process.env.VERCEL_REGION ?? "yerel", hata: e instanceof Error ? e.message : String(e) };
   }
-}
-
-const PROBES: Record<string, { url: string; cookie?: string }> = {
-  hepsiburada: { url: "https://www.hepsiburada.com/bepanthol-cilt-bakim-kremi-30-gr-provitamin-b5-ile-normal-cilt-icin-nemlendirici-etki-p-SGBE359-30" },
-  n11: { url: "https://www.n11.com/urun/bepanthol-sensiderm-egzama-krem-50-g-1675564" },
-};
-
-async function probeStores() {
-  const out: Record<string, unknown> = { bolge: process.env.VERCEL_REGION ?? "yerel" };
-  for (const [name, p] of Object.entries(PROBES)) {
-    try {
-      const res = await fetch(p.url, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-          Accept: "text/html,application/xhtml+xml",
-          "Accept-Language": "tr-TR,tr;q=0.9",
-        },
-        redirect: "follow",
-      });
-      const html = await res.text();
-      const ld = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-      const productLd = ld.find((x) => /"@type"\s*:\s*"Product"/.test(x));
-      out[name] = {
-        durum: res.status,
-        sayfa: describePage(html),
-        jsonLdUrun: Boolean(productLd),
-        jsonLdFiyat: productLd?.match(/"price"\s*:\s*"?([\d.,]+)/)?.[1] ?? null,
-        ornek: productLd ? productLd.replace(/\s+/g, " ").slice(0, 600) : null,
-      };
-    } catch (e) {
-      out[name] = { hata: e instanceof Error ? e.message : String(e) };
-    }
-  }
-  return out;
 }
