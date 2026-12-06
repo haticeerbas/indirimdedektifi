@@ -38,8 +38,8 @@ async function dbCheck() {
   const test = async (key: string) => {
     try {
       const c = createClient(env.supabaseUrl, key, { auth: { persistSession: false } });
-      const { error } = await c.from("products").select("id", { count: "exact", head: true });
-      return error ? `hata: ${error.message || error.code || "bilinmiyor"}` : "tamam";
+      const { error, status } = await c.from("products").select("id").limit(1);
+      return error ? `hata (HTTP ${status}): ${[error.code, error.message, error.hint].filter(Boolean).join(" · ") || "ayrıntı yok"}` : "tamam";
     } catch (e) {
       return `hata: ${e instanceof Error ? e.message : String(e)}`;
     }
