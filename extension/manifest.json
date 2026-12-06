@@ -11,5 +11,5 @@
       "run_at": "document_idle"
     }
   ],
-  "host_permissions": ["https://*.vercel.app/*"]
+  "host_permissions": ["https://indirimdedektifi.vercel.app/*"]
 }

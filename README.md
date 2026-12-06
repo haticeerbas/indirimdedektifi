@@ -2,6 +2,8 @@
 
 **Bu indirim gerçek mi?** Trendyol ve Amazon.com.tr ürünlerinin fiyatını takip eden, ilan edilen indirimi yasal kurala göre (indirimden önceki **30 günün en düşük fiyatı**) denetleyen ve sahte indirimleri yakalayan bir web uygulaması.
 
+**Canlı site:** https://indirimdedektifi.vercel.app
+
 > Yapay Zekâ Destekli Kodlama dersi dönem sonu projesi. Ekip: **Hatice ERBAŞ** ve **Arzu ALCA** (Büyük Veri Analistliği).
 
 ## Özellikler
