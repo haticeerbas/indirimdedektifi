@@ -37,11 +37,17 @@ export async function POST(req: Request) {
     return Response.json({ productId, existed: false });
   } catch (err) {
     if (err instanceof UnsupportedUrlError) return Response.json({ error: err.message }, { status: 400 });
-    if (err instanceof BlockedError)
+    if (err instanceof BlockedError) {
+      const amazon = /amazon\.com\.tr/i.test(parsed.data.url);
       return Response.json(
-        { error: "Mağaza şu an isteğimizi engelledi. Birkaç dakika sonra tekrar deneyin." },
+        {
+          error: amazon
+            ? "Amazon, sunucumuzdan gelen otomatik istekleri şu an kabul etmiyor. Bu bilinen bir kısıt; şimdilik Trendyol ürünlerini takip edebilirsiniz."
+            : "Mağaza şu an isteğimizi engelledi. Birkaç dakika sonra tekrar deneyin.",
+        },
         { status: 503 },
       );
+    }
     if (err instanceof ParseError)
       return Response.json({ error: `${err.message} Mağaza sayfa yapısını değiştirmiş olabilir.` }, { status: 422 });
     console.error("[track]", err);

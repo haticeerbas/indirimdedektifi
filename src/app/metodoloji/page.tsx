@@ -70,7 +70,8 @@ export default function MethodPage() {
       <ul className="list-disc pl-5 space-y-2 mt-4">
         <li>Fiyatı yalnızca kontrol ettiğimiz anlarda görürüz; birkaç saat süren bir fiyat değişikliğini kaçırabiliriz.</li>
         <li>Bir ürün takibe alınmadan önceki fiyatlarını bilmeyiz; bu yüzden yeni eklenen ürünler için ilk günlerde karar veremeyiz.</li>
-        <li>Mağazalar sayfa yapısını değiştirdiğinde fiyat okuma geçici olarak bozulabilir; bot korumaları bazı istekleri engelleyebilir.</li>
+        <li>Mağazalar sayfa yapısını değiştirdiğinde fiyat okuma geçici olarak bozulabilir.</li>
+        <li>Amazon.com.tr, bulut sunucularından gelen otomatik istekleri bot korumasıyla reddediyor. Bu korumayı aşmaya çalışmıyoruz; Amazon desteği şu an sınırlı.</li>
         <li>Sepette uygulanan kuponlar ve kişiye özel fiyatlar görünmez; yalnızca herkese gösterilen fiyatı kaydederiz.</li>
         <li>Endeks, kullanıcıların takibe aldığı ürünlerden oluşur; mağazanın tüm kataloğunu temsil etmez.</li>
         <li>Bu site hukuki tavsiye vermez. Kararlar bir şikâyete dayanak olabilecek kayıtlardır, kesin hüküm değildir.</li>
