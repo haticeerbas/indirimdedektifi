@@ -13,3 +13,13 @@ export class BlockedError extends Error {
     this.name = "BlockedError";
   }
 }
+
+/** Bu mağaza sunucu isteklerini engelliyor; fiyatlar yalnızca tarayıcı eklentisiyle toplanır. */
+export class ExtensionOnlyError extends Error {
+  constructor(storeLabel: string) {
+    super(
+      `${storeLabel}, sunucumuzdan gelen otomatik istekleri kabul etmiyor. Bu mağazanın ürünlerini eklemek için ürün sayfasını İndirim Dedektifi eklentisi yüklü tarayıcınızda açın; fiyat eklenti üzerinden kaydedilir.`,
+    );
+    this.name = "ExtensionOnlyError";
+  }
+}

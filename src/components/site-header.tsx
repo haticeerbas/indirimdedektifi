@@ -16,7 +16,10 @@ export async function SiteHeader() {
           <NavLink href="/metodoloji" className="hidden sm:inline-flex">
             Nasıl çalışır
           </NavLink>
-          <NavLink href="/ekibimiz" className="hidden md:inline-flex">
+          <NavLink href="/eklenti" className="hidden md:inline-flex">
+            Eklenti
+          </NavLink>
+          <NavLink href="/ekibimiz" className="hidden lg:inline-flex">
             Ekibimiz
           </NavLink>
           {user ? (

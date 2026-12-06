@@ -1,11 +1,11 @@
-import type { ScrapedProduct } from "../types";
+import { SERVER_STORES, STORE_LABELS, type ScrapedProduct } from "../types";
 import { parseAmazon } from "./amazon";
-import { BlockedError, ParseError } from "./errors";
+import { BlockedError, ExtensionOnlyError, ParseError } from "./errors";
 import { parseTrendyol } from "./trendyol";
 import { normalizeProductUrl } from "./url";
 
 export { normalizeProductUrl, UnsupportedUrlError } from "./url";
-export { BlockedError, ParseError } from "./errors";
+export { BlockedError, ExtensionOnlyError, ParseError } from "./errors";
 
 const USER_AGENT =
   process.env.SCRAPER_USER_AGENT ??
@@ -55,6 +55,7 @@ export async function fetchHtml(url: string, timeoutMs = 15000): Promise<string>
 /** Bağlantıyı tanır, sayfayı indirir ve doğru çözümleyiciyle ürün bilgisini çıkarır. */
 export async function scrapeProduct(rawUrl: string): Promise<ScrapedProduct> {
   const n = normalizeProductUrl(rawUrl);
+  if (!SERVER_STORES.includes(n.store)) throw new ExtensionOnlyError(STORE_LABELS[n.store]);
   const html = await fetchHtml(n.canonicalUrl);
   try {
     return parseHtml(n.store, html, n.canonicalUrl, n.externalId);
@@ -72,5 +73,7 @@ export function describePage(html: string): string {
 }
 
 export function parseHtml(store: ScrapedProduct["store"], html: string, canonicalUrl: string, externalId: string) {
-  return store === "trendyol" ? parseTrendyol(html, canonicalUrl, externalId) : parseAmazon(html, canonicalUrl, externalId);
+  if (store === "trendyol") return parseTrendyol(html, canonicalUrl, externalId);
+  if (store === "amazon") return parseAmazon(html, canonicalUrl, externalId);
+  throw new ExtensionOnlyError(STORE_LABELS[store]);
 }

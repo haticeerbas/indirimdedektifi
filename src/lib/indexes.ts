@@ -1,13 +1,12 @@
 import type { CategoryIndex, ProductWithAnalysis, StoreIndex } from "./repo/types";
-import type { Store } from "./types";
+import { STORES } from "./types";
 
 /** Karar verilebilmiş (gerçek/şişirilmiş/sahte) indirim iddiaları */
 const DECIDED = new Set(["genuine", "inflated", "fake"]);
 
 /** SAHTE İNDİRİM ENDEKSİ: mağaza bazında yanıltıcı indirim oranları */
 export function storeIndex(rows: ProductWithAnalysis[]): StoreIndex[] {
-  const stores: Store[] = ["trendyol", "amazon"];
-  return stores.map((store) => {
+  return STORES.map((store) => {
     const decided = rows.filter((r) => r.store === store && r.analysis && DECIDED.has(r.analysis.verdict));
     const count = (v: string) => decided.filter((r) => r.analysis!.verdict === v).length;
     const avg = (f: (r: ProductWithAnalysis) => number | null) => {

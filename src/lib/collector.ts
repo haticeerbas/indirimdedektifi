@@ -5,7 +5,7 @@ import { analyzeDiscount, DAY, type DiscountAnalysis } from "./detector";
 import { alertMessage, sendAlertEmail, type AlertEmail } from "./email";
 import { bestCandidate, NO_AI_THRESHOLD } from "./matching";
 import { scrapeProduct, BlockedError } from "./scrapers";
-import type { PriceSnapshot, ScrapedProduct } from "./types";
+import { SERVER_STORES, type PriceSnapshot, type ScrapedProduct, type SnapshotSource } from "./types";
 
 /**
  * VERİ TOPLAMA ÇEKİRDEĞİ (Supabase)
@@ -15,23 +15,42 @@ import type { PriceSnapshot, ScrapedProduct } from "./types";
 /** Fiyat değişmediyse en fazla bu sıklıkta "kalp atışı" kaydı yazılır (tabloyu şişirmemek için). */
 const HEARTBEAT_HOURS = 20;
 
-export const toSnapshot = (r: { price: number | string; list_price: number | string | null; in_stock: boolean; captured_at: string }): PriceSnapshot => ({
+export const toSnapshot = (r: {
+  price: number | string;
+  list_price: number | string | null;
+  in_stock: boolean;
+  captured_at: string;
+  source?: string | null;
+}): PriceSnapshot => ({
   price: Number(r.price),
   listPrice: r.list_price === null ? null : Number(r.list_price),
   inStock: r.in_stock,
   capturedAt: r.captured_at,
+  source: (r.source as SnapshotSource | null | undefined) ?? "server",
 });
+
+/** Göç (002) henüz çalıştırılmadıysa "source" sütunu yoktur: Postgres hata kodu 42703. */
+const missingColumn = (e: { code?: string } | null) => e?.code === "42703" || e?.code === "PGRST204";
 
 export async function loadSnapshots(db: SupabaseClient, productId: string, days = 120): Promise<PriceSnapshot[]> {
   const since = new Date(Date.now() - days * DAY).toISOString();
-  const { data, error } = await db
-    .from("price_snapshots")
-    .select("price, list_price, in_stock, captured_at")
-    .eq("product_id", productId)
-    .gte("captured_at", since)
-    .order("captured_at", { ascending: true });
+  const q = (cols: string) =>
+    db.from("price_snapshots").select(cols).eq("product_id", productId).gte("captured_at", since).order("captured_at", { ascending: true });
+  let { data, error } = await q("price, list_price, in_stock, captured_at, source");
+  if (missingColumn(error)) ({ data, error } = await q("price, list_price, in_stock, captured_at"));
   if (error) throw error;
-  return (data ?? []).map(toSnapshot);
+  return ((data ?? []) as unknown as Parameters<typeof toSnapshot>[0][]).map(toSnapshot);
+}
+
+/** Ürünün en son fiyat kaydı (yoksa null). */
+export async function lastSnapshot(db: SupabaseClient, store: string, externalId: string): Promise<PriceSnapshot | null> {
+  const { data: prod } = await db.from("products").select("id").eq("store", store).eq("external_id", externalId).maybeSingle();
+  if (!prod) return null;
+  const q = (cols: string) =>
+    db.from("price_snapshots").select(cols).eq("product_id", prod.id).order("captured_at", { ascending: false }).limit(1).maybeSingle();
+  const first = await q("price, list_price, in_stock, captured_at, source");
+  const data = missingColumn(first.error) ? (await q("price, list_price, in_stock, captured_at")).data : first.data;
+  return data ? toSnapshot(data as unknown as Parameters<typeof toSnapshot>[0]) : null;
 }
 
 export interface SaveResult {
@@ -42,7 +61,7 @@ export interface SaveResult {
 }
 
 /** Okunan ürünü kaydeder, gerekiyorsa yeni fiyat kaydı ekler ve analizi günceller. */
-export async function saveScrape(db: SupabaseClient, p: ScrapedProduct): Promise<SaveResult> {
+export async function saveScrape(db: SupabaseClient, p: ScrapedProduct, source: SnapshotSource = "server"): Promise<SaveResult> {
   const { data: existing } = await db
     .from("products")
     .select("id")
@@ -85,9 +104,9 @@ export async function saveScrape(db: SupabaseClient, p: ScrapedProduct): Promise
     prev.inStock !== p.inStock ||
     Date.now() - Date.parse(prev.capturedAt) > HEARTBEAT_HOURS * 3600 * 1000;
   if (changed) {
-    const { error: e2 } = await db
-      .from("price_snapshots")
-      .insert({ product_id: productId, price: p.price, list_price: p.listPrice, in_stock: p.inStock });
+    const row = { product_id: productId, price: p.price, list_price: p.listPrice, in_stock: p.inStock };
+    let { error: e2 } = await db.from("price_snapshots").insert({ ...row, source });
+    if (missingColumn(e2)) ({ error: e2 } = await db.from("price_snapshots").insert(row));
     if (e2) throw e2;
   }
 
@@ -209,6 +228,7 @@ export async function runCollection(db: SupabaseClient, opts: { limit?: number; 
     .from("products")
     .select("id, url, title, fail_count")
     .in("id", ids)
+    .in("store", SERVER_STORES)
     .order("last_checked_at", { ascending: true })
     .limit(limit);
 

@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: PageProps<"/urun/[id]">) {
             <div>
               <h2 className="sr-only">Karar</h2>
               <p className="text-lg leading-relaxed">{a.summary}</p>
-              <Evidence a={a} />
+              <Evidence a={a} communityCount={snapshots.filter((x) => x.source === "extension").length} />
             </div>
           </section>
 
@@ -147,7 +147,7 @@ export default async function ProductPage({ params }: PageProps<"/urun/[id]">) {
   );
 }
 
-function Evidence({ a }: { a: DiscountAnalysis }) {
+function Evidence({ a, communityCount }: { a: DiscountAnalysis; communityCount: number }) {
   const items: [string, string][] = [];
   if (a.discountStartedAt) items.push(["İndirimin görüldüğü ilk gün", longDate(a.discountStartedAt)]);
   if (a.referencePrice && a.referenceAt && a.claimedPct !== null)
@@ -155,6 +155,7 @@ function Evidence({ a }: { a: DiscountAnalysis }) {
   if (a.priceHike) items.push(["İndirimden önceki zam", `${formatTL(a.priceHike.fromPrice)} → ${formatTL(a.priceHike.toPrice)}`]);
   if (a.listPriceNeverCharged) items.push(["Üstü çizili fiyat", "Son 30 günde hiç uygulanmamış"]);
   items.push(["Dayanak", `${a.dataPoints} fiyat kaydı, indirim öncesi ${a.coverageDays} gün`]);
+  if (communityCount > 0) items.push(["Veri kaynağı", `${communityCount} kayıt eklenti kullanıcılarının ziyaretlerinden`]);
   return (
     <dl className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2 text-sm">
       {items.map(([k, v]) => (

@@ -6,7 +6,7 @@ create extension if not exists "pgcrypto";
 -- ÜRÜNLER: her mağaza ürünü bir kez saklanır, birden çok kullanıcı takip edebilir
 create table if not exists public.products (
   id              uuid primary key default gen_random_uuid(),
-  store           text not null check (store in ('trendyol', 'amazon')),
+  store           text not null check (store in ('trendyol', 'amazon', 'hepsiburada', 'n11')),
   external_id     text not null,
   url             text not null,
   title           text not null,
@@ -32,6 +32,7 @@ create table if not exists public.price_snapshots (
   price       numeric(12,2) not null,
   list_price  numeric(12,2),
   in_stock    boolean not null default true,
+  source      text not null default 'server' check (source in ('server', 'extension')), -- sunucu mu, eklenti mi topladı
   captured_at timestamptz not null default now()
 );
 create index if not exists price_snapshots_product_time on public.price_snapshots (product_id, captured_at desc);

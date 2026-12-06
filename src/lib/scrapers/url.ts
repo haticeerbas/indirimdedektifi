@@ -1,7 +1,7 @@
 import type { Store } from "../types";
 
 export class UnsupportedUrlError extends Error {
-  constructor(msg = "Bu bağlantı desteklenmiyor. Şimdilik Trendyol ve Amazon.com.tr ürün sayfaları destekleniyor.") {
+  constructor(msg = "Bu bağlantı desteklenmiyor. Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürün sayfaları destekleniyor.") {
     super(msg);
     this.name = "UnsupportedUrlError";
   }
@@ -40,6 +40,22 @@ export function normalizeProductUrl(raw: string): NormalizedUrl {
     if (!m) throw new UnsupportedUrlError("Bu bir Amazon ürün sayfası gibi görünmüyor (adreste /dp/<ASIN> yok).");
     const asin = m[1].toUpperCase();
     return { store: "amazon", externalId: asin, canonicalUrl: `https://www.amazon.com.tr/dp/${asin}` };
+  }
+
+  if (host === "hepsiburada.com") {
+    // Örnek: /bepanthol-cilt-bakim-kremi-30-gr-p-SGBE359-30?magaza=...
+    const m = url.pathname.match(/-p-([A-Za-z0-9-]+?)\/?$/);
+    if (!m || url.pathname.startsWith("/ara")) throw new UnsupportedUrlError("Bu bir Hepsiburada ürün sayfası gibi görünmüyor (adreste -p-<kod> yok).");
+    const path = url.pathname.replace(/\/$/, "");
+    return { store: "hepsiburada", externalId: m[1].toUpperCase(), canonicalUrl: `https://www.hepsiburada.com${path}` };
+  }
+
+  if (host === "n11.com") {
+    // Örnek: /urun/bepanthol-sensiderm-egzama-krem-50-g-1675564?magaza=...
+    const m = url.pathname.match(/^\/urun\/[^/]*?-(\d+)\/?$/);
+    if (!m) throw new UnsupportedUrlError("Bu bir n11 ürün sayfası gibi görünmüyor (adres /urun/...-<numara> biçiminde değil).");
+    const path = url.pathname.replace(/\/$/, "");
+    return { store: "n11", externalId: m[1], canonicalUrl: `https://www.n11.com${path}` };
   }
 
   throw new UnsupportedUrlError();

@@ -7,12 +7,14 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
+import { env } from "@/lib/env";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.siteUrl),
   title: { default: "İndirim Dedektifi — Bu indirim gerçek mi?", template: "%s · İndirim Dedektifi" },
   description:
-    "Trendyol ve Amazon.com.tr ürünlerinin fiyatını takip eder, ilan edilen indirimi son 30 günün en düşük fiyatıyla karşılaştırır ve sahte indirimleri yakalar.",
+    "Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürünlerinin fiyatını takip eder, ilan edilen indirimi son 30 günün en düşük fiyatıyla karşılaştırır ve sahte indirimleri yakalar.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

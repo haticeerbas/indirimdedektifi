@@ -49,7 +49,7 @@ describe("normalizeProductUrl", () => {
   });
 
   it("desteklenmeyen siteleri reddeder", () => {
-    expect(() => normalizeProductUrl("https://www.hepsiburada.com/x-p-HB123")).toThrow(UnsupportedUrlError);
+    expect(() => normalizeProductUrl("https://www.ciceksepeti.com/x-kcm123")).toThrow(UnsupportedUrlError);
     expect(() => normalizeProductUrl("https://www.trendyol.com/sr?q=kulaklik")).toThrow(UnsupportedUrlError);
   });
 });

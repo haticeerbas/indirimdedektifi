@@ -62,8 +62,14 @@ export default function MethodPage() {
 
       <h2>Veri toplama</h2>
       <p>
-        Takip edilen ürünler her 3 saatte bir, istekler arasında birkaç saniye beklenerek sırayla kontrol edilir. Fiyat değişmediyse günde
-        bir kayıt yazılır. Ürün sayfalarındaki yapılandırılmış veri (schema.org) ve sayfaya gömülü ürün bilgisi okunur.
+        <strong className="text-ink">Trendyol:</strong> takip edilen ürünler her 3 saatte bir, istekler arasında birkaç saniye beklenerek
+        sırayla kontrol edilir. Fiyat değişmediyse günde bir kayıt yazılır.
+      </p>
+      <p>
+        <strong className="text-ink">Amazon.com.tr, Hepsiburada ve n11:</strong> bu mağazalar bulut sunucularından gelen otomatik istekleri
+        bot korumasıyla reddediyor. Bu korumaları aşmaya çalışmıyoruz. Bunun yerine bir kullanıcı ürün sayfasını tarayıcı eklentisi yüklü
+        tarayıcısında kendisi açtığında, eklenti o sayfadaki fiyatı bize bildirir (topluluk katkısı). Gelen fiyat kaydedilmeden önce
+        doğrulanır: aynı fiyat 30 dakikadan sık kaydedilmez, son kayıttan %80’den fazla sapan değerler reddedilir.
       </p>
 
       <h2>Bilinen sınırlar</h2>
@@ -71,7 +77,8 @@ export default function MethodPage() {
         <li>Fiyatı yalnızca kontrol ettiğimiz anlarda görürüz; birkaç saat süren bir fiyat değişikliğini kaçırabiliriz.</li>
         <li>Bir ürün takibe alınmadan önceki fiyatlarını bilmeyiz; bu yüzden yeni eklenen ürünler için ilk günlerde karar veremeyiz.</li>
         <li>Mağazalar sayfa yapısını değiştirdiğinde fiyat okuma geçici olarak bozulabilir.</li>
-        <li>Amazon.com.tr, bulut sunucularından gelen otomatik istekleri bot korumasıyla reddediyor. Bu korumayı aşmaya çalışmıyoruz; Amazon desteği şu an sınırlı.</li>
+        <li>Amazon, Hepsiburada ve n11’de fiyat yalnızca biri ürün sayfasını eklentiyle ziyaret ettiğinde kaydedilir; ziyaret seyrekse geçmişte boşluklar olur.</li>
+        <li>Topluluk verisi doğrulansa da kötü niyetli sahte gönderimler tamamen engellenemez; bu yüzden ürün sayfasında hangi kayıtların eklentiden geldiği gösterilir.</li>
         <li>Sepette uygulanan kuponlar ve kişiye özel fiyatlar görünmez; yalnızca herkese gösterilen fiyatı kaydederiz.</li>
         <li>Endeks, kullanıcıların takibe aldığı ürünlerden oluşur; mağazanın tüm kataloğunu temsil etmez.</li>
         <li>Bu site hukuki tavsiye vermez. Kararlar bir şikâyete dayanak olabilecek kayıtlardır, kesin hüküm değildir.</li>

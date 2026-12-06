@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { currentUser, repo } from "@/lib/repo";
-import { BlockedError, normalizeProductUrl, ParseError, scrapeProduct, UnsupportedUrlError } from "@/lib/scrapers";
+import { BlockedError, ExtensionOnlyError, normalizeProductUrl, ParseError, scrapeProduct, UnsupportedUrlError } from "@/lib/scrapers";
 
 const Body = z.object({ url: z.string().min(8).max(2000) });
 
@@ -37,6 +37,7 @@ export async function POST(req: Request) {
     return Response.json({ productId, existed: false });
   } catch (err) {
     if (err instanceof UnsupportedUrlError) return Response.json({ error: err.message }, { status: 400 });
+    if (err instanceof ExtensionOnlyError) return Response.json({ error: err.message, extension: true }, { status: 409 });
     if (err instanceof BlockedError) {
       const amazon = /amazon\.com\.tr/i.test(parsed.data.url);
       return Response.json(

@@ -21,6 +21,9 @@ export function SiteFooter() {
           <Link href="/endeks" className="hover:text-ink">
             Sahte İndirim Endeksi
           </Link>
+          <Link href="/eklenti" className="hover:text-ink">
+            Tarayıcı eklentisi
+          </Link>
           <Link href="/ekibimiz" className="hover:text-ink">
             Ekibimiz
           </Link>

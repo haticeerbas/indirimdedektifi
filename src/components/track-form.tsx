@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 
 /** Ürün bağlantısını yapıştırıp takibe alma formu. */
@@ -8,6 +9,7 @@ export function TrackForm({ initialUrl = "", size = "lg", loggedIn }: { initialU
   const router = useRouter();
   const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState<string | null>(null);
+  const [needsExtension, setNeedsExtension] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -18,6 +20,7 @@ export function TrackForm({ initialUrl = "", size = "lg", loggedIn }: { initialU
     }
     setBusy(true);
     setError(null);
+    setNeedsExtension(false);
     try {
       const res = await fetch("/api/track", {
         method: "POST",
@@ -25,7 +28,10 @@ export function TrackForm({ initialUrl = "", size = "lg", loggedIn }: { initialU
         body: JSON.stringify({ url }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Bir sorun oluştu.");
+      if (!res.ok) {
+        setNeedsExtension(Boolean(data.extension));
+        throw new Error(data.error ?? "Bir sorun oluştu.");
+      }
       router.push(`/urun/${data.productId}`);
       router.refresh();
     } catch (err) {
@@ -62,8 +68,13 @@ export function TrackForm({ initialUrl = "", size = "lg", loggedIn }: { initialU
         </button>
       </div>
       <p id="track-error" role="alert" className={`mt-2 text-sm ${error ? "text-fake" : "text-muted"}`}>
-        {error ?? "Trendyol ve Amazon.com.tr ürün sayfaları. Ürün takibe alınır, fiyatı her 3 saatte bir kontrol edilir."}
+        {error ?? "Trendyol ürünleri her 3 saatte bir otomatik kontrol edilir. Amazon, Hepsiburada ve n11 fiyatları tarayıcı eklentisiyle toplanır."}
       </p>
+      {needsExtension ? (
+        <Link href="/eklenti" className="inline-flex mt-2 h-10 items-center rounded-lg bg-tag px-4 font-semibold text-ink hover:brightness-95">
+          Eklentiyi kur
+        </Link>
+      ) : null}
     </form>
   );
 }

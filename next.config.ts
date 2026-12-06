@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Paylaşım görsellerinin okuduğu yazı tipi dosyaları sunucu paketine dahil edilsin
+  outputFileTracingIncludes: {
+    "/opengraph-image": ["./assets/fonts/**"],
+    "/urun/[id]/opengraph-image": ["./assets/fonts/**"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.dsmcdn.com" },

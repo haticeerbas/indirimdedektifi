@@ -1,11 +1,25 @@
 // Projede ortak kullanılan veri tipleri.
 
-export type Store = "trendyol" | "amazon";
+export type Store = "trendyol" | "amazon" | "hepsiburada" | "n11";
+
+export const STORES: Store[] = ["trendyol", "amazon", "hepsiburada", "n11"];
 
 export const STORE_LABELS: Record<Store, string> = {
   trendyol: "Trendyol",
   amazon: "Amazon.com.tr",
+  hepsiburada: "Hepsiburada",
+  n11: "n11",
 };
+
+/**
+ * Sunucumuzun doğrudan okuyabildiği mağazalar. Diğerleri bulut sunucularından
+ * gelen istekleri bot korumasıyla reddettiği için fiyatları yalnızca
+ * tarayıcı eklentisi üzerinden, kullanıcı sayfayı kendisi ziyaret ettiğinde toplanır.
+ */
+export const SERVER_STORES: Store[] = ["trendyol"];
+export const EXTENSION_STORES: Store[] = ["amazon", "hepsiburada", "n11"];
+
+export type SnapshotSource = "server" | "extension";
 
 /** Bir ürün sayfasından okunan anlık bilgi. */
 export interface ScrapedProduct {
@@ -48,6 +62,7 @@ export interface PriceSnapshot {
   listPrice: number | null;
   inStock: boolean;
   capturedAt: string; // ISO
+  source?: SnapshotSource;
 }
 
 export interface Watch {

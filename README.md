@@ -1,6 +1,6 @@
 # İndirim Dedektifi
 
-**Bu indirim gerçek mi?** Trendyol ve Amazon.com.tr ürünlerinin fiyatını takip eden, ilan edilen indirimi yasal kurala göre (indirimden önceki **30 günün en düşük fiyatı**) denetleyen ve sahte indirimleri yakalayan bir web uygulaması.
+**Bu indirim gerçek mi?** Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürünlerinin fiyatını takip eden, ilan edilen indirimi yasal kurala göre (indirimden önceki **30 günün en düşük fiyatı**) denetleyen ve sahte indirimleri yakalayan bir web uygulaması.
 
 **Canlı site:** https://indirimdedektifi.vercel.app
 
@@ -19,7 +19,9 @@
 | Şikâyet dilekçesi | Ticaret Bakanlığı'na iletilebilecek taslak, fiyat kanıtıyla |
 | Mağazalar arası eşleştirme | Aynı ürünün diğer mağazadaki fiyatı |
 | Sahte İndirim Endeksi | Mağaza ve kategori bazında yanıltıcı indirim oranları |
-| Tarayıcı eklentisi | Ürün sayfasında "Gerçek indirim: %3" rozeti |
+| Tarayıcı eklentisi | Ürün sayfasında "Gerçek indirim: %3" rozeti ([indir](https://indirimdedektifi.vercel.app/eklenti)) |
+| Topluluk katkısı | Sunucu isteklerini engelleyen Amazon, Hepsiburada ve n11'de fiyat, kullanıcının kendi ziyaretinde eklentiyle kaydedilir |
+| Paylaşım kartı | Ürün bağlantısı paylaşıldığında "İddia %50, gerçek %3" görseli |
 
 ## Mimari
 
@@ -57,6 +59,8 @@ http://localhost:3000 adresini açın. Supabase bilgisi girilmediği için site 
 2. **SQL Editor** > **New query**: `supabase/schema.sql` dosyasının tamamını yapıştırıp **Run**'a basın.
 3. **Authentication** > **URL Configuration**: *Site URL* alanına sitenin adresini (önce `http://localhost:3000`, yayına alınca Vercel adresi) yazın. *Redirect URLs* alanına `http://localhost:3000/**` ve `https://<vercel-adresiniz>/**` ekleyin.
 4. **Project Settings** > **API**: URL, anon ve service_role anahtarlarını kopyalayın.
+
+> Daha önce `schema.sql`'i çalıştırdıysanız, yeni sürüm için `supabase/migrations/002_topluluk_verisi.sql` dosyasını da bir kez çalıştırın.
 
 ### 2. Ortam değişkenleri
 `.env.example` dosyasını `.env.local` adıyla kopyalayıp doldurun. Gemini anahtarını https://aistudio.google.com/apikey adresinden, Resend anahtarını https://resend.com adresinden alabilirsiniz. İkisi de isteğe bağlıdır.
