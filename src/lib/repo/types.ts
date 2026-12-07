@@ -50,6 +50,8 @@ export interface SiteStats {
   snapshots: number;
   claims: number;
   misleading: number;
+  /** En son fiyat kontrolünün zamanı (toplayıcının çalıştığını gösterir). */
+  lastCheckedAt: string | null;
 }
 
 export interface AlertRow {
