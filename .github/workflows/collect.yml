@@ -1,5 +1,9 @@
 name: Fiyat toplayıcı
 
+# Mağazalar (Trendyol dahil) GitHub'ın ABD sunucularından gelen istekleri 403 ile reddediyor.
+# Bu yüzden fiyatları burada okumuyoruz: Vercel'deki (Frankfurt) /api/cron/collect uç noktasını tetikliyoruz.
+# Gerekli repo secret'ları: NEXT_PUBLIC_SITE_URL, CRON_SECRET (Vercel'deki CRON_SECRET ile aynı değer)
+
 on:
   schedule:
     # Her 3 saatte bir (UTC). GitHub yoğunlukta birkaç dakika gecikebilir.
@@ -13,19 +17,25 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run collect
+      - name: Vercel toplayıcısını tetikle
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          # Uç nokta tek seferde en fazla 8 ürün işler (en eski kontrol edilenden başlar).
+          # Daha çok ürün varsa birkaç tur çalıştırıyoruz.
+          for tur in 1 2 3; do
+            echo "--- Tur $tur ---"
+            code=$(curl -sS -o yanit.json -w "%{http_code}" --max-time 90 \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "${SITE_URL%/}/api/cron/collect")
+            cat yanit.json; echo
+            if [ "$code" != "200" ]; then
+              echo "::error::Toplayıcı HTTP $code döndü"
+              exit 1
+            fi
+            kontrol=$(python3 -c "import json;print(json.load(open('yanit.json'))['checked'])")
+            if [ "$kontrol" -lt 8 ]; then break; fi
+          done
