@@ -208,6 +208,7 @@ export const demoRepo: Repo = {
       snapshots: [...s.snapshots.values()].reduce((n, x) => n + x.length, 0),
       claims: decided.length,
       misleading: decided.filter((r) => r.analysis!.verdict !== "genuine").length,
+      lastCheckedAt: null,
     };
   },
   async analysesWithProducts() {

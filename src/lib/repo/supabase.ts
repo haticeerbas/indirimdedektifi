@@ -63,10 +63,11 @@ const withAnalysis = (r: any): ProductWithAnalysis => ({
 export const supabaseRepo: Repo = {
   async stats() {
     const db = createAdminClient();
-    const [p, s, a] = await Promise.all([
+    const [p, s, a, l] = await Promise.all([
       db.from("products").select("id", { count: "exact", head: true }),
       db.from("price_snapshots").select("id", { count: "exact", head: true }),
       db.from("analyses").select("verdict").in("verdict", ["genuine", "inflated", "fake"]),
+      db.from("products").select("last_checked_at").order("last_checked_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
     const rows = a.data ?? [];
     return {
@@ -74,6 +75,7 @@ export const supabaseRepo: Repo = {
       snapshots: s.count ?? 0,
       claims: rows.length,
       misleading: rows.filter((r) => r.verdict !== "genuine").length,
+      lastCheckedAt: (l.data?.last_checked_at as string | undefined) ?? null,
     };
   },
 

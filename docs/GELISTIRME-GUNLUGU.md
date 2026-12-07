@@ -35,7 +35,16 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 - **CI:** Her `push`ta GitHub Actions testleri ve derlemeyi çalıştırır (`.github/workflows/ci.yml`).
 - **Görsel kontrol:** Sayfalar masaüstü (1360 px) ve mobil (390 px) genişlikte ekran görüntüsüyle incelendi. Bu sırada mobil menünün taşması ve bağlantı renklerinin CSS katman önceliği yüzünden ezilmesi yakalanıp düzeltildi.
 - **Grafik renkleri:** Renk körlüğü ayrımı ve kontrast bir doğrulama betiğiyle ölçüldü. Kararlar hiçbir yerde yalnızca renkle gösterilmiyor; her zaman simge ve yazı da var.
-- **Gerçek kullanıcı testi:** *(siz ekleyin)* Siteyi bir hafta boyunca gerçek ürünlerle kullanın ve karşılaştığınız sorunları buraya yazın.
+- **Canlı ortam testi (7 Aralık 2026):** Yayındaki site son kullanıcı gözüyle baştan sona kontrol edildi:
+  - Ana sayfa, Ekibimiz, Endeks, Eklenti ve Metodoloji sayfaları hatasız açılıyor; ekip üyelerinin ad, soyad ve bölümü görünüyor.
+  - `/api/health` sunucunun Frankfurt'ta, gerçek modda çalıştığını ve Supabase/Gemini anahtarlarının tanımlı olduğunu doğruladı.
+  - Eklenti sayfasındaki zip indirme bağlantısı çalışıyor.
+  - **Bulunan hata:** Zamanlanmış toplayıcı ilk üç çalıştırmada başarısız oldu; 4 ürünün hepsinde Trendyol "HTTP 403" döndürdü. Toplayıcı Vercel uç noktası üzerinden çalışacak şekilde değiştirildikten sonra elle çalıştırma başarılı oldu ve fiyat kaydı sayısı 5'ten 8'e çıktı.
+  - **Gözlem:** Endeks sayfası boş kalıyor, çünkü yeni ürünlerde ilk 7 gün karar verilmiyor. Bu bir hata değil, tasarım gereği; sunumda demo modu ile gösterilecek.
+  - **Gözlem:** E-posta bildirimi için Resend anahtarı tanımlı değil; bildirimler şu an gönderilmiyor.
+- **Kullanıcı denemeleri** *(ekip üyeleri kendi deneyimlerini ekleyecek)*:
+  - Hatice: …
+  - Arzu: …
 
 ## Karşılaşılan sorunlar ve çözümler
 | Sorun | Çözüm |
@@ -47,6 +56,9 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 | Gerçek Trendyol sayfasında "fiyat bulunamadı" | Sunucu yurt dışında farklı sayfa alıyordu: Frankfurt bölgesi + Türkiye bölge çerezleri |
 | Yeni Supabase projesinde "permission denied" | Şemaya tablo izinleri (GRANT) eklendi |
 | Amazon, Hepsiburada, n11 sunucu isteklerini engelliyor | Eklentiyle topluluk katkısı (korumayı aşmadan) |
+| GitHub Actions toplayıcısı her çalıştırmada başarısız: Trendyol, GitHub'ın ABD sunucularına HTTP 403 döndürüyor | İş akışı artık fiyatı kendisi okumuyor; `CRON_SECRET` ile korunan Vercel (Frankfurt) uç noktasını tetikliyor. Ana sayfaya "Son fiyat kontrolü" saati eklendi |
+| Yeşil iş akışı, ürünlerin gerçekten güncellendiğini garanti etmiyordu | Hiçbir ürün güncellenemezse iş akışı artık kırmızı bitiyor |
+| Toplayıcı 3 saatte en fazla 24 ürün kontrol edebiliyordu | Tur sayısı 8'e çıkarıldı (64 ürün) |
 
 ## Çözülemeyen kısıtlar (sunumda dürüstçe anlatılacak)
 - Fiyat yalnızca kontrol anlarında görülür; birkaç saatlik değişiklikler kaçabilir.
@@ -55,3 +67,5 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 - Sepet kuponları ve kişiye özel fiyatlar görünmez.
 - Amazon, Hepsiburada ve n11'de fiyat yalnızca eklentili ziyaretlerde kaydediliyor; ziyaret seyrekse geçmişte boşluk olur.
 - Topluluk verisi doğrulansa da kötü niyetli gönderimler tamamen engellenemez.
+- Mağazaların kullanım koşulları otomatik veri toplamayı kısıtlayabilir. Riski düşük sıklık, yalnızca herkese açık fiyat ve bot korumasını aşmama ilkeleriyle azaltıyoruz; tamamen ortadan kaldıramıyoruz.
+- Tarayıcı eklentisi henüz Chrome Web Store'da değil; geliştirici moduyla elle kuruluyor.

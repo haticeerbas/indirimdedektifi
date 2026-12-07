@@ -106,6 +106,21 @@ export default async function Home() {
         <p className="mt-12 text-ink-2 max-w-[70ch]">
           Şu ana kadar <strong className="num">{stats.products.toLocaleString("tr-TR")}</strong> ürün için{" "}
           <strong className="num">{stats.snapshots.toLocaleString("tr-TR")}</strong> fiyat kaydı tuttuk.{" "}
+          {stats.lastCheckedAt && (
+            <>
+              Son fiyat kontrolü:{" "}
+              <strong className="num">
+                {new Date(stats.lastCheckedAt).toLocaleString("tr-TR", {
+                  timeZone: "Europe/Istanbul",
+                  day: "numeric",
+                  month: "long",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </strong>
+              .{" "}
+            </>
+          )}
           <Link href="/metodoloji" className="text-link hover:underline">
             Yöntemi ve bilinen sınırları okuyun.
           </Link>

@@ -30,8 +30,8 @@ Tarayıcı ──► Next.js (Vercel) ──► Supabase Postgres (RLS)
                 │                       ▲
                 ├─ Gemini API           │
                 └─ Resend (e-posta)     │
-GitHub Actions (her 3 saat) ── scripts/collect.ts ──┘
-   └─ Trendyol / Amazon ürün sayfalarını okur, analiz eder, bildirim yollar
+GitHub Actions (her 3 saat) ──► /api/cron/collect (Vercel, Frankfurt) ──┘
+   └─ Trendyol ürün sayfalarını Türkiye'ye yakın sunucudan okur, analiz eder, bildirim yollar
 ```
 
 - `src/lib/detector.ts`: sahte indirim motoru (deterministik, test edilmiş)
@@ -71,11 +71,17 @@ http://localhost:3000 adresini açın. Supabase bilgisi girilmediği için site 
 3. **Deploy**. Yayın adresini Supabase'deki Site URL alanına da yazın.
 
 ### 4. Zamanlanmış toplayıcı (GitHub Actions)
-GitHub reposunda **Settings** > **Secrets and variables** > **Actions** > **New repository secret** ile şunları ekleyin:
-`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `ALERT_FROM_EMAIL`, `GEMINI_API_KEY`, `NEXT_PUBLIC_SITE_URL`.
-Ardından **Actions** sekmesinden "Fiyat toplayıcı" iş akışını **Run workflow** ile bir kez elle çalıştırın. Sonraki çalıştırmalar her 3 saatte bir kendiliğinden yapılır.
+Trendyol, GitHub'ın ABD'deki sunucularından gelen istekleri 403 ile reddediyor. Bu yüzden iş akışı fiyatları kendisi okumaz; Vercel'deki (Frankfurt) `/api/cron/collect` uç noktasını tetikler.
 
-> **Önemli:** Mağazalar bulut sunucularından gelen istekleri zaman zaman engelleyebilir. GitHub Actions kayıtlarında "engellendi" sayısı yüksekse toplayıcıyı kendi bilgisayarınızda `npm run collect` ile çalıştırın (Windows Görev Zamanlayıcı ile otomatikleştirilebilir).
+1. Uzun, rastgele bir metin üretin ve Vercel'e `CRON_SECRET` adıyla ekleyin, ardından **Redeploy** yapın.
+2. GitHub reposunda **Settings** > **Secrets and variables** > **Actions** > **Repository secrets** altına iki değer ekleyin:
+   - `NEXT_PUBLIC_SITE_URL`: Vercel adresiniz (sonunda `/` olmadan)
+   - `CRON_SECRET`: Vercel'dekiyle birebir aynı değer
+3. **Actions** sekmesinden "Fiyat toplayıcı" iş akışını **Run workflow** ile bir kez elle çalıştırın. Sonraki çalıştırmalar her 3 saatte bir kendiliğinden yapılır.
+
+Her çalıştırma en fazla 8 tur × 8 ürün = 64 ürün kontrol eder. Hiçbir ürün güncellenemezse iş akışı kırmızı biter; ana sayfadaki "Son fiyat kontrolü" saatinden de toplayıcının çalıştığı görülebilir.
+
+> Vercel de engellenirse toplayıcıyı kendi bilgisayarınızda `npm run collect` ile çalıştırabilirsiniz (bunun için `.env.local` dosyasında Supabase anahtarları gerekir; Windows Görev Zamanlayıcı ile otomatikleştirilebilir).
 
 ### 5. Tarayıcı eklentisi
 1. `extension/config.js` içindeki adresi Vercel adresinizle değiştirin.

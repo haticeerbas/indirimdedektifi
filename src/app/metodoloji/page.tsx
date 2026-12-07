@@ -35,9 +35,23 @@ export default function MethodPage() {
           (referans − güncel fiyat) ÷ referans.
         </li>
         <li>
-          <strong className="text-ink">Karar veririz.</strong> Gerçek indirim %{FAKE_TOLERANCE * 100} veya altındaysa{" "}
-          <em>sahte</em>; mağazanın iddiasından {INFLATION_GAP * 100} puan ya da daha fazla düşükse veya iddianın yarısından azsa{" "}
-          <em>şişirilmiş</em>; aksi halde <em>gerçek</em>. İndirimden önce {MIN_COVERAGE_DAYS} günden az kaydımız varsa karar vermeyiz.
+          <strong className="text-ink">Karar veririz.</strong> Kurallar bu sırayla denenir ve ilk uyan kural kararı verir:
+          <ul className="list-disc pl-5 mt-2 space-y-1">
+            <li>
+              İndirimden önce {MIN_COVERAGE_DAYS} günden az kaydımız varsa <em>karar vermeyiz</em>.
+            </li>
+            <li>
+              Gerçek indirim %{FAKE_TOLERANCE * 100} veya altındaysa <em>sahte</em>.
+            </li>
+            <li>
+              Aşağıdaki iki koşuldan <strong>herhangi biri</strong> sağlanıyorsa <em>şişirilmiş</em>: gerçek indirim, iddianın en az{" "}
+              {INFLATION_GAP * 100} puan altında (ör. iddia %50, gerçek %38) ya da iddianın yarısından az (ör. iddia %15, gerçek %6).
+              İkinci koşul, küçük indirimlerde 10 puanlık fark hiç oluşmadığı için vardır.
+            </li>
+            <li>
+              Hiçbiri değilse <em>gerçek</em>.
+            </li>
+          </ul>
         </li>
         <li>
           <strong className="text-ink">Ek kanıt toplarız.</strong> İndirimden kısa süre önce en az %15&apos;lik bir zam yapıldıysa (&quot;önce
@@ -69,7 +83,7 @@ export default function MethodPage() {
         <strong className="text-ink">Amazon.com.tr, Hepsiburada ve n11:</strong> bu mağazalar bulut sunucularından gelen otomatik istekleri
         bot korumasıyla reddediyor. Bu korumaları aşmaya çalışmıyoruz. Bunun yerine bir kullanıcı ürün sayfasını tarayıcı eklentisi yüklü
         tarayıcısında kendisi açtığında, eklenti o sayfadaki fiyatı bize bildirir (topluluk katkısı). Gelen fiyat kaydedilmeden önce
-        doğrulanır: aynı fiyat 30 dakikadan sık kaydedilmez, son kayıttan %80’den fazla sapan değerler reddedilir.
+        doğrulanır: fiyat, liste fiyatı ve stok durumu son kayıtla tamamen aynıysa ve son kayıttan bu yana 30 dakika geçmediyse yeni kayıt yazılmaz (aynı sayfayı yenilemek kayıt sayısını şişirmez); son kayıttan %80’den fazla sapan fiyatlar ise doğrulanamadığı için reddedilir.
       </p>
 
       <h2>Bilinen sınırlar</h2>
@@ -81,6 +95,11 @@ export default function MethodPage() {
         <li>Topluluk verisi doğrulansa da kötü niyetli sahte gönderimler tamamen engellenemez; bu yüzden ürün sayfasında hangi kayıtların eklentiden geldiği gösterilir.</li>
         <li>Sepette uygulanan kuponlar ve kişiye özel fiyatlar görünmez; yalnızca herkese gösterilen fiyatı kaydederiz.</li>
         <li>Endeks, kullanıcıların takibe aldığı ürünlerden oluşur; mağazanın tüm kataloğunu temsil etmez.</li>
+        <li>
+          Mağazaların kullanım koşulları otomatik veri toplamayı kısıtlayabilir. Bu riski azaltmak için yalnızca herkese açık fiyat bilgisini,
+          yalnızca kullanıcıların takip ettiği ürünler için ve düşük sıklıkta (3 saatte bir, istekler arasında bekleyerek) okuruz; kişisel veri
+          toplamayız ve bot korumalarını aşmaya çalışmayız. Engellenen mağazalarda yalnızca kullanıcının kendi ziyaretini kullanırız.
+        </li>
         <li>Bu site hukuki tavsiye vermez. Kararlar bir şikâyete dayanak olabilecek kayıtlardır, kesin hüküm değildir.</li>
       </ul>
     </article>
