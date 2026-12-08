@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * GitHub Actions'a alternatif tetikleyici (ör. Vercel Cron veya cron-job.org).
- * Yetki: "Authorization: Bearer <CRON_SECRET>" başlığı zorunludur.
+ * Yetki: "Authorization: Bearer <CRON_SECRET>" başlığı ya da (Authorization başlığını iletmeyen
+ * servisler için, ör. cron-job.org) "X-Cron-Secret: <CRON_SECRET>" başlığı zorunludur.
  * Sunucusuz fonksiyon süre sınırı nedeniyle tek seferde az sayıda ürün işler.
  */
 export const maxDuration = 60;
@@ -14,21 +15,30 @@ export async function GET(req: Request) {
   // Değerlerin başındaki/sonundaki boşluk ve satır sonları yok sayılır (kopyala-yapıştır hatalarına karşı).
   const secret = env.cronSecret.trim();
   const header = (req.headers.get("authorization") ?? "").trim();
+  const altHeader = (req.headers.get("x-cron-secret") ?? "").trim();
   if (!secret) {
     return Response.json({ error: "Yetkisiz.", sebep: "Sunucuda CRON_SECRET tanımlı değil." }, { status: 401 });
   }
-  if (!header) {
-    return Response.json({ error: "Yetkisiz.", sebep: "Authorization başlığı gelmedi." }, { status: 401 });
-  }
-  const match = /^bearer\s+(.+)$/i.exec(header);
-  if (!match) {
+  if (altHeader) {
+    if (altHeader !== secret) {
+      return Response.json({ error: "Yetkisiz.", sebep: "X-Cron-Secret değeri CRON_SECRET ile eşleşmiyor." }, { status: 401 });
+    }
+  } else if (!header) {
     return Response.json(
-      { error: "Yetkisiz.", sebep: "Authorization başlığı 'Bearer <değer>' biçiminde değil." },
+      { error: "Yetkisiz.", sebep: "Authorization ya da X-Cron-Secret başlığı gelmedi." },
       { status: 401 },
     );
-  }
-  if (match[1].trim() !== secret) {
-    return Response.json({ error: "Yetkisiz.", sebep: "Değer CRON_SECRET ile eşleşmiyor." }, { status: 401 });
+  } else {
+    const match = /^bearer\s+(.+)$/i.exec(header);
+    if (!match) {
+      return Response.json(
+        { error: "Yetkisiz.", sebep: "Authorization başlığı 'Bearer <değer>' biçiminde değil." },
+        { status: 401 },
+      );
+    }
+    if (match[1].trim() !== secret) {
+      return Response.json({ error: "Yetkisiz.", sebep: "Değer CRON_SECRET ile eşleşmiyor." }, { status: 401 });
+    }
   }
   const summary = await runCollection(createAdminClient(), { limit: 8, delayMs: [1500, 3000] });
   return Response.json(summary);
