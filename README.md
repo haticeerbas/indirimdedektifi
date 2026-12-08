@@ -70,7 +70,7 @@ http://localhost:3000 adresini açın. Supabase bilgisi girilmediği için site 
 2. **Environment Variables** bölümüne `.env.local` içindeki değerleri girin (`NEXT_PUBLIC_SITE_URL` = Vercel adresiniz).
 3. **Deploy**. Yayın adresini Supabase'deki Site URL alanına da yazın.
 
-### 4. Zamanlanmış toplayıcı (GitHub Actions)
+### 4. Zamanlanmış toplayıcı
 Trendyol, GitHub'ın ABD'deki sunucularından gelen istekleri 403 ile reddediyor. Bu yüzden iş akışı fiyatları kendisi okumaz; Vercel'deki (Frankfurt) `/api/cron/collect` uç noktasını tetikler.
 
 1. Uzun, rastgele bir metin üretin ve Vercel'e `CRON_SECRET` adıyla ekleyin, ardından **Redeploy** yapın.
@@ -79,7 +79,13 @@ Trendyol, GitHub'ın ABD'deki sunucularından gelen istekleri 403 ile reddediyor
    - `CRON_SECRET`: Vercel'dekiyle birebir aynı değer
 3. **Actions** sekmesinden "Fiyat toplayıcı" iş akışını **Run workflow** ile bir kez elle çalıştırın. Sonraki çalıştırmalar her 3 saatte bir kendiliğinden yapılır.
 
-Her çalıştırma en fazla 8 tur × 8 ürün = 64 ürün kontrol eder. Hiçbir ürün güncellenemezse iş akışı kırmızı biter; ana sayfadaki "Son fiyat kontrolü" saatinden de toplayıcının çalıştığı görülebilir.
+GitHub'ın zamanlanmış görevleri düzensiz çalışabildiği için iki yedek tetikleyici daha var:
+- **Vercel Cron:** `vercel.json` içinde tanımlı, her sabah 08:30'da (TR) çalışır. Vercel, `CRON_SECRET`'ı isteğe kendisi ekler.
+- **cron-job.org (önerilen, her 3 saatte bir):** Ücretsiz bir görev oluşturup adres olarak `https://<site>/api/cron/collect?anahtar=<CRON_SECRET>` girin. cron-job.org özel başlıkları iletmediği için değer adreste gönderilir. Değer servis geçmişinde görünebilir; sızarsa `CRON_SECRET`'ı her yerde yenileyin.
+
+Uç nokta gizli değeri üç yoldan kabul eder: `Authorization: Bearer <değer>`, `X-Cron-Secret: <değer>` başlığı ya da `?anahtar=<değer>`. Yetki hatasında yanıttaki `sebep` alanı sorunun ne olduğunu söyler.
+
+GitHub iş akışının her çalıştırması en fazla 8 tur × 8 ürün = 64 ürün kontrol eder. Hiçbir ürün güncellenemezse iş akışı kırmızı biter; ana sayfadaki "Son fiyat kontrolü" saatinden de toplayıcının çalıştığı görülebilir.
 
 > Vercel de engellenirse toplayıcıyı kendi bilgisayarınızda `npm run collect` ile çalıştırabilirsiniz (bunun için `.env.local` dosyasında Supabase anahtarları gerekir; Windows Görev Zamanlayıcı ile otomatikleştirilebilir).
 
