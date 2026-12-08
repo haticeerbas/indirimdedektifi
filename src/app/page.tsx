@@ -27,9 +27,10 @@ export default async function Home() {
             <TrackForm loggedIn={Boolean(user)} />
           </div>
         </div>
-        <div className="flex justify-center lg:justify-end pb-8">
+        <figure className="flex flex-col items-center lg:items-end pb-8">
           <VerdictTag verdict="fake" claimedPct={0.5} realPct={0.03} listPrice={3999} price={1999} animate />
-        </div>
+          <figcaption className="mt-3 text-sm text-muted">Örnek etiket: bir ürün yanıltıcı çıktığında böyle görünür.</figcaption>
+        </figure>
       </section>
 
       {/* SON YAKALANANLAR */}
@@ -90,7 +91,7 @@ export default async function Home() {
         <h2 className="text-3xl font-bold mb-10">Nasıl çalışır</h2>
         <ol className="grid gap-10 md:grid-cols-3">
           {[
-            ["Bağlantıyı yapıştırın", "Trendyol ya da Amazon.com.tr ürün sayfasının adresini girin. Ürünün fiyatını ve üstü çizili fiyatını okuruz."],
+            ["Bağlantıyı yapıştırın", "Trendyol ya da Amazon.com.tr ürün sayfasının adresini girin; fiyatını ve üstü çizili fiyatını okuruz. Hepsiburada ve n11 fiyatları ise tarayıcı eklentisiyle, siz sayfayı ziyaret ettiğinizde kaydedilir."],
             ["Fiyatı kayda alırız", "Fiyat her 3 saatte bir kontrol edilir ve zaman serisi olarak saklanır. Kanıt, kendi kaydımızdır."],
             ["İddiayı yasayla karşılaştırırız", "İndirim başladığında, önceki 30 günün en düşük fiyatını bulur; gerçek indirimi hesaplar, yanıltıcıysa e-postayla bildiririz."],
           ].map(([t, d], i) => (

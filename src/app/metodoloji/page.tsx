@@ -36,7 +36,7 @@ export default function MethodPage() {
         </li>
         <li>
           <strong className="text-ink">Karar veririz.</strong> Kurallar bu sırayla denenir ve ilk uyan kural kararı verir:
-          <ul className="list-disc pl-5 mt-2 space-y-1">
+          <ol className="list-[lower-alpha] pl-5 mt-2 space-y-1">
             <li>
               İndirimden önce {MIN_COVERAGE_DAYS} günden az kaydımız varsa <em>karar vermeyiz</em>.
             </li>
@@ -51,7 +51,7 @@ export default function MethodPage() {
             <li>
               Hiçbiri değilse <em>gerçek</em>.
             </li>
-          </ul>
+          </ol>
         </li>
         <li>
           <strong className="text-ink">Ek kanıt toplarız.</strong> İndirimden kısa süre önce en az %15&apos;lik bir zam yapıldıysa (&quot;önce
