@@ -11,8 +11,24 @@ export const maxDuration = 60;
 
 export async function GET(req: Request) {
   if (isDemoMode) return Response.json({ error: "Demo modunda toplayıcı çalışmaz." }, { status: 400 });
-  if (!env.cronSecret || req.headers.get("authorization") !== `Bearer ${env.cronSecret}`) {
-    return Response.json({ error: "Yetkisiz." }, { status: 401 });
+  // Değerlerin başındaki/sonundaki boşluk ve satır sonları yok sayılır (kopyala-yapıştır hatalarına karşı).
+  const secret = env.cronSecret.trim();
+  const header = (req.headers.get("authorization") ?? "").trim();
+  if (!secret) {
+    return Response.json({ error: "Yetkisiz.", sebep: "Sunucuda CRON_SECRET tanımlı değil." }, { status: 401 });
+  }
+  if (!header) {
+    return Response.json({ error: "Yetkisiz.", sebep: "Authorization başlığı gelmedi." }, { status: 401 });
+  }
+  const match = /^bearer\s+(.+)$/i.exec(header);
+  if (!match) {
+    return Response.json(
+      { error: "Yetkisiz.", sebep: "Authorization başlığı 'Bearer <değer>' biçiminde değil." },
+      { status: 401 },
+    );
+  }
+  if (match[1].trim() !== secret) {
+    return Response.json({ error: "Yetkisiz.", sebep: "Değer CRON_SECRET ile eşleşmiyor." }, { status: 401 });
   }
   const summary = await runCollection(createAdminClient(), { limit: 8, delayMs: [1500, 3000] });
   return Response.json(summary);
