@@ -17,12 +17,27 @@ async function sendLink(formData: FormData) {
     email,
     options: { emailRedirectTo: `${env.siteUrl}/auth/callback?next=${encodeURIComponent(next)}` },
   });
-  redirect(error ? "/giris?hata=gonderim" : `/giris?gonderildi=${encodeURIComponent(email)}`);
+  if (error) {
+    // Supabase'in hata koduna göre kullanıcıya doğru sebebi gösterelim.
+    console.error("[giris] signInWithOtp hatası:", error.code, error.status, error.message);
+    const code = `${error.code ?? ""} ${error.message ?? ""}`.toLowerCase();
+    const hata = code.includes("not_authorized") || code.includes("not authorized")
+      ? "yetkisiz"
+      : code.includes("rate_limit") || code.includes("rate limit") || error.status === 429
+        ? "sinir"
+        : "gonderim";
+    redirect(`/giris?hata=${hata}`);
+  }
+  redirect(`/giris?gonderildi=${encodeURIComponent(email)}`);
 }
 
 const ERRORS: Record<string, string> = {
   eposta: "Geçerli bir e-posta adresi yazın.",
   gonderim: "Giriş bağlantısı gönderilemedi. Birkaç dakika sonra tekrar deneyin.",
+  sinir:
+    "Şu an çok fazla giriş e-postası gönderildi; ücretsiz e-posta servisinin saatlik sınırı doldu. Lütfen bir saat sonra tekrar deneyin.",
+  yetkisiz:
+    "Bu proje deneme aşamasında olduğu için giriş e-postaları şimdilik yalnızca ekip üyelerinin adreslerine gönderilebiliyor.",
   baglanti: "Giriş bağlantısının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyin.",
 };
 
