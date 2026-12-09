@@ -18,6 +18,9 @@ export const env = {
   geminiModel: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
   resendApiKey: process.env.RESEND_API_KEY ?? "",
   alertFrom: process.env.ALERT_FROM_EMAIL ?? "İndirim Dedektifi <onboarding@resend.dev>",
+  /** Brevo: alan adı olmadan, doğrulanmış tek bir gönderici adresiyle herkese e-posta gönderebilir. */
+  brevoApiKey: (process.env.BREVO_API_KEY ?? "").trim(),
+  brevoSenderEmail: (process.env.BREVO_SENDER_EMAIL ?? "").trim(),
   cronSecret: process.env.CRON_SECRET ?? "",
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
 };

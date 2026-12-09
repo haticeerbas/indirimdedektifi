@@ -58,10 +58,42 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-/** Resend API ile e-posta gönderir. Anahtar yoksa sadece konsola yazar. */
+/**
+ * Brevo API ile gönderir. Ücretsiz planda alan adı gerekmez: BREVO_SENDER_EMAIL Brevo'da
+ * doğrulanmış gönderici olmalıdır, alıcı herhangi bir adres olabilir (günde 300 e-posta).
+ */
+async function sendWithBrevo(e: AlertEmail): Promise<"sent" | "failed"> {
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": env.brevoApiKey, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        sender: { name: "İndirim Dedektifi", email: env.brevoSenderEmail },
+        to: [{ email: e.to }],
+        subject: alertSubject(e),
+        htmlContent: html(e),
+      }),
+    });
+    if (!res.ok) {
+      console.error("[email] Brevo hatası:", res.status, await res.text());
+      return "failed";
+    }
+    return "sent";
+  } catch (err) {
+    console.error("[email] Brevo ile gönderilemedi:", err);
+    return "failed";
+  }
+}
+
+/**
+ * Bildirim e-postası gönderir. BREVO_API_KEY ve BREVO_SENDER_EMAIL tanımlıysa Brevo,
+ * değilse Resend kullanılır (Resend, alan adı doğrulanmadan yalnızca hesap sahibine gönderir).
+ * Hiçbiri yoksa sadece konsola yazar.
+ */
 export async function sendAlertEmail(e: AlertEmail): Promise<"sent" | "skipped" | "failed"> {
+  if (env.brevoApiKey && env.brevoSenderEmail) return sendWithBrevo(e);
   if (!env.resendApiKey) {
-    console.log(`[email] (RESEND_API_KEY yok, gönderilmedi) ${e.to}: ${alertSubject(e)}`);
+    console.log(`[email] (e-posta anahtarı yok, gönderilmedi) ${e.to}: ${alertSubject(e)}`);
     return "skipped";
   }
   try {

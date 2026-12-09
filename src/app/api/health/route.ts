@@ -26,6 +26,9 @@ export async function GET(req: Request) {
     NEXT_PUBLIC_SITE_URL: env.siteUrl,
     GEMINI_API_KEY: Boolean(env.geminiApiKey),
     RESEND_API_KEY: Boolean(env.resendApiKey),
+    BREVO_API_KEY: Boolean(env.brevoApiKey),
+    BREVO_SENDER_EMAIL: Boolean(env.brevoSenderEmail),
+    EPOSTA_SAGLAYICI: env.brevoApiKey && env.brevoSenderEmail ? "brevo" : env.resendApiKey ? "resend" : "yok",
   });
 }
 

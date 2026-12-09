@@ -65,6 +65,13 @@ http://localhost:3000 adresini açın. Supabase bilgisi girilmediği için site 
 ### 2. Ortam değişkenleri
 `.env.example` dosyasını `.env.local` adıyla kopyalayıp doldurun. Gemini anahtarını https://aistudio.google.com/apikey adresinden, Resend anahtarını https://resend.com adresinden alabilirsiniz. İkisi de isteğe bağlıdır.
 
+**E-posta bildirimleri:** Resend, alan adı doğrulanmadan yalnızca hesap sahibine e-posta gönderir. Herkese göndermek için **Brevo** kullanın (ücretsiz, günde 300 e-posta, alan adı gerekmez):
+1. https://www.brevo.com adresinde hesap açın.
+2. **Senders, Domains & Dedicated IPs** > **Senders** bölümünde gönderici adresinizi (ör. Gmail adresiniz) ekleyip gelen e-postayla doğrulayın.
+3. **SMTP & API** > **API Keys** bölümünden bir API anahtarı oluşturun.
+4. Vercel'e `BREVO_API_KEY` ve `BREVO_SENDER_EMAIL` değişkenlerini ekleyip **Redeploy** yapın. İkisi de tanımlıysa Brevo, Resend'e göre önceliklidir.
+5. Deneme: `https://<site>/api/test-eposta?anahtar=<CRON_SECRET>&alici=<herhangi bir adres>`
+
 ### 3. Vercel'e yayınlama
 1. https://vercel.com adresinde GitHub ile giriş yapın > **Add New Project** > bu repoyu seçin.
 2. **Environment Variables** bölümüne `.env.local` içindeki değerleri girin (`NEXT_PUBLIC_SITE_URL` = Vercel adresiniz).
