@@ -92,9 +92,10 @@ export async function complaintDraft(product: Product, a: DiscountAnalysis): Pro
   const out = await generate(
     SYSTEM_BASE,
     `Aşağıdaki veriye dayanarak, tüketicinin T.C. Ticaret Bakanlığı'na iletebileceği resmi ve kısa bir şikâyet
-dilekçesi taslağı yaz. Dilekçede: ürün ve bağlantı, ilan edilen indirim, kayıtlı fiyat geçmişine göre son 30 günün
-en düşük fiyatı ve tarihi, Fiyat Etiketi Yönetmeliği ile Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği'ndeki
-"indirimden önceki fiyat, son 30 gün içinde uygulanan en düşük fiyattır" kuralına atıf ve incelenme talebi olsun.
+dilekçesi taslağı yaz. Dilekçede: ürün ve bağlantı, ilan edilen indirim, kayıtlı fiyat geçmişine göre indirimden önceki son 10 günün
+en düşük fiyatı ve tarihi, Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği'nin 14/3 maddesindeki (1 Ağustos 2026'da
+yürürlüğe giren değişiklik) "indirimden önceki fiyat, indirimin başlangıç tarihinden önceki son 10 gün içinde uygulanan
+en düşük fiyattır" kuralına atıf ve incelenme talebi olsun.
 Ad, soyad, T.C. kimlik no gibi kişisel alanları [AD SOYAD] gibi köşeli parantezli yer tutucu bırak.
 Bağlantı: ${product.url}
 Veri:\n${facts(product, a)}`,
@@ -113,9 +114,9 @@ Konu: İndirimli satış reklamında yanıltıcı indirim oranı hakkında
 
 ${STORE_LABELS[product.store]} üzerinde satılan "${product.title}" ürünü (${product.url}) için ${formatPct(a.claimedPct)} indirim ilan edilmekte ve üstü çizili fiyat ${formatTL(a.listPrice)} olarak gösterilmektedir.
 
-Tuttuğum fiyat kayıtlarına göre aynı ürün, indirimin başladığı ${a.discountStartedAt ? new Date(a.discountStartedAt).toLocaleDateString("tr-TR") : "—"} tarihinden önceki 30 gün içinde ${a.referenceAt ? new Date(a.referenceAt).toLocaleDateString("tr-TR") : "—"} tarihinde ${formatTL(a.referencePrice)} fiyatla satılmıştır. Güncel fiyat ${formatTL(a.price)} olup bu referansa göre gerçek indirim oranı ${formatPct(Math.max(0, a.realPct ?? 0))} düzeyindedir.
+Tuttuğum fiyat kayıtlarına göre aynı ürün, indirimin başladığı ${a.discountStartedAt ? new Date(a.discountStartedAt).toLocaleDateString("tr-TR") : "—"} tarihinden önceki son 10 gün içinde ${a.referenceAt ? new Date(a.referenceAt).toLocaleDateString("tr-TR") : "—"} tarihinde ${formatTL(a.referencePrice)} fiyatla satılmıştır. Güncel fiyat ${formatTL(a.price)} olup bu referansa göre gerçek indirim oranı ${formatPct(Math.max(0, a.realPct ?? 0))} düzeyindedir.
 
-Fiyat Etiketi Yönetmeliği ve Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği uyarınca indirimden önceki fiyatın, indirimin uygulandığı tarihten önceki 30 gün içinde uygulanan en düşük fiyat olması gerekmektedir. İlan edilen indirimin bu kurala uygunluğunun incelenmesini arz ederim.
+Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği'nin 1 Ağustos 2026'da yürürlüğe giren değişikliğiyle (madde 14/3) indirimden önceki fiyatın, indirimin başlangıç tarihinden önceki son 10 gün içinde uygulanan en düşük fiyat olması gerekmektedir. İlan edilen indirimin bu kurala uygunluğunun incelenmesini arz ederim.
 
 Ek: Fiyat geçmişi grafiği
 

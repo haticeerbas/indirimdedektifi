@@ -30,7 +30,7 @@ const day = (t: number) => new Date(t).toLocaleDateString("tr-TR", { day: "numer
  * Fiyat geçmişi grafiği.
  * - Satış fiyatı: basamaklı çizgi (fiyatlar sıçrayarak değişir)
  * - Üstü çizili fiyat: kesikli çizgi
- * - Sarı alan: yasal 30 günlük pencere; sarı yatay çizgi: yasal referans fiyat
+ * - Sarı alan: yasal 10 günlük pencere; sarı yatay çizgi: yasal referans fiyat
  */
 export function PriceChart({
   points,
@@ -70,7 +70,7 @@ export function PriceChart({
           ) : null}
           {referencePrice ? (
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block w-4 h-3 rounded-sm bg-tag/60" /> Yasal 30 gün
+              <span className="inline-block w-4 h-3 rounded-sm bg-tag/60" /> Yasal 10 gün
             </span>
           ) : null}
         </div>

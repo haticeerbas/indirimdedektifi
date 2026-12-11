@@ -42,7 +42,7 @@ describe("analyzeDiscount", () => {
   });
 
   it("iddiadan çok düşük gerçek indirimi ŞİŞİRİLMİŞ sayar", () => {
-    // 30 gün içinde 1100'e inmiş; şimdi 1000, iddia: 2000'den %50
+    // son 10 günlük pencerenin başında 1100 geçerli; şimdi 1000, iddia: 2000'den %50
     const a = analyzeDiscount([snap(28, 1300), snap(18, 1100), snap(9, 1300), snap(0, 1000, 2000)]);
     expect(a.verdict).toBe("inflated");
     expect(a.referencePrice).toBe(1100);
@@ -59,15 +59,25 @@ describe("analyzeDiscount", () => {
     expect(a.coverageDays).toBe(3);
   });
 
-  it("30 günden eski kayıtları yasal pencereye dahil etmez ama pencere başındaki fiyatı taşır", () => {
+  it("10 günden eski kayıtları yasal pencereye dahil etmez ama pencere başındaki fiyatı taşır", () => {
     // 60 gün önce 500 TL'ydi (pencere dışı), 45 gün önce 1000'e çıktı ve öyle kaldı
     const a = analyzeDiscount([snap(60, 500), snap(45, 1000), snap(0, 800, 1000)]);
     expect(a.referencePrice).toBe(1000); // 500 pencere dışında kaldı
     expect(a.verdict).toBe("genuine");
   });
 
+  it("1 Ağustos 2026 kuralı: 10 günden önce yapılan zam yasal pencerenin dışında kalır", () => {
+    // 25 gün önce 1000'den 1500'e zam; indirim 5 gün önce başladı. Pencere: 15-5 gün önce, hep 1500.
+    // Eski 30 günlük kuralda referans 1000 olurdu (sahte); yeni kuralda referans 1500.
+    const a = analyzeDiscount([snap(40, 1000), snap(25, 1500), snap(18, 1500), snap(12, 1500), snap(5, 1000, 1700), snap(0, 1000, 1700)]);
+    expect(a.referencePrice).toBe(1500);
+    expect(a.realPct).toBeCloseTo(0.3333, 3);
+    expect(a.verdict).toBe("genuine");
+    expect(a.priceHike).toBeNull();
+  });
+
   it("indirim başlangıcı, aynı üstü çizili fiyatın görüldüğü ilk gündür", () => {
-    // 10 günlük indirim boyunca fiyat 900 -> referans indirimin başladığı günden önceki 30 güne bakar
+    // 10 günlük indirim boyunca fiyat 900 -> referans indirimin başladığı günden önceki 10 güne bakar
     const a = analyzeDiscount([snap(40, 1200), snap(25, 1200), snap(10, 900, 1200), snap(5, 900, 1200), snap(0, 900, 1200)]);
     expect(a.referencePrice).toBe(1200);
     expect(a.verdict).toBe("genuine");

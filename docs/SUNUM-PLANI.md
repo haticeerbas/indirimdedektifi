@@ -4,7 +4,7 @@ Yönergedeki 8 başlığın hepsi bu akışta yer alıyor. Süre kesin uygulanı
 
 | Dakika | Bölüm | Konuşan | Ne gösterilecek |
 |---|---|---|---|
-| 0:00–1:00 | **1. Fikir ve problem** | Hatice | "Bu %50 indirim gerçek mi?" sorusu. Yönetmeliğin 30 gün kuralı, kimsenin bunu kontrol edemediği |
+| 0:00–1:00 | **1. Fikir ve problem** | Hatice | "Bu %50 indirim gerçek mi?" sorusu. Yönetmeliğin 10 gün kuralı (1 Ağustos 2026 öncesi 30 gün), kimsenin bunu kontrol edemediği |
 | 1:00–1:45 | **2. Hedef kitle ve pazar** | Arzu | İnternetten alışveriş yapan herkes; özellikle Efsane Cuma ve 11.11 dönemi. Endeksin gazeteci ve tüketici dernekleri için değeri |
 | 1:45–2:30 | **3. Benzerlerinden farkı** | Arzu | Akakçe ve Cimri fiyatı gösterir; biz iddiayı yasaya göre denetleriz. Dilekçe, eklenti ve endeks hiçbirinde yok |
 | 2:30–4:30 | **CANLI DEMO** | Hatice sunar, Arzu sorar | Canlı sitede: ürün ekleme, ana sayfadaki canlı sayaç ve "Son fiyat kontrolü" saati, eklenti rozeti. Karar ve endeks için: yerelde demo modu ya da önceden alınmış ekran kaydı (gerçek verilerde ilk 7 gün karar verilmiyor) |
@@ -28,4 +28,4 @@ Yönergedeki 8 başlığın hepsi bu akışta yer alıyor. Süre kesin uygulanı
 - **"Tahmin modeli neden makine öğrenmesi değil?"** Henüz yeterli veri yok. Açıklanabilir bir model seçtik; veri biriktikçe ML'e geçmek gelecek planında.
 - **"Kaç ürün, kaç kayıt var?"** Ana sayfadaki sayaçlar ve son kontrol saati canlı. Sunumdan önce güncel sayıları not alın.
 - **"Commit'lerin hepsi yapay zekâ adına, siz ne yaptınız?"** Her üye `src/content/team.ts` içindeki kendi sorumluluk alanını, hangi istemleri verdiğini ve neyi reddettiğini/düzelttiğini anlatabilmeli. Örnek: toplayıcıdaki 403 sorununu teşhis edip Vercel ve GitHub ayarlarını yapmak.
-- **"Endeks neden boş?"** Yasal referans 30 günlük geçmiş gerektiriyor; 7 günden az veriyle karar vermek yanıltıcı olurdu. Bilinçli bir tasarım kararı.
+- **"Endeks neden boş?"** Yasal referans indirimden önceki 10 günlük geçmişi gerektiriyor; 7 günden az veriyle karar vermek yanıltıcı olurdu. Bilinçli bir tasarım kararı.

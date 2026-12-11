@@ -1,6 +1,6 @@
 # İndirim Dedektifi
 
-**Bu indirim gerçek mi?** Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürünlerinin fiyatını takip eden, ilan edilen indirimi yasal kurala göre (indirimden önceki **30 günün en düşük fiyatı**) denetleyen ve sahte indirimleri yakalayan bir web uygulaması.
+**Bu indirim gerçek mi?** Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürünlerinin fiyatını takip eden, ilan edilen indirimi yasal kurala göre (indirimden önceki **son 10 günün en düşük fiyatı**; 1 Ağustos 2026 öncesinde 30 gündü) denetleyen ve sahte indirimleri yakalayan bir web uygulaması.
 
 **Canlı site:** https://indirimdedektifi.vercel.app
 
@@ -11,7 +11,7 @@
 | Özellik | Açıklama |
 |---|---|
 | Fiyat takibi | Bağlantıyı yapıştırın; fiyat her 3 saatte bir kaydedilir |
-| **Sahte indirim tespiti** | İddia edilen indirim, son 30 günün en düşük fiyatıyla karşılaştırılır: *gerçek / şişirilmiş / sahte* |
+| **Sahte indirim tespiti** | İddia edilen indirim, indirimden önceki son 10 günün en düşük fiyatıyla karşılaştırılır: *gerçek / şişirilmiş / sahte* |
 | "Önce bindirim sonra indirim" | İndirimden önce yapılan zam ve hiç uygulanmamış liste fiyatı ayrıca işaretlenir |
 | Şimdi al mı, bekle mi? | Fiyatın geçmişteki konumu, eğilim ve kampanya takvimine dayalı açıklanabilir tahmin |
 | E-posta bildirimi | Hedef fiyat, %3+ düşüş ve yanıltıcı indirim uyarıları |

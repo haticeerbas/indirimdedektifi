@@ -3,19 +3,21 @@ import type { PriceSnapshot, Verdict } from "./types";
 /**
  * SAHTE İNDİRİM TESPİT MOTORU
  *
- * Yasal dayanak: Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği ile
- * Fiyat Etiketi Yönetmeliği (2022 değişikliği). İndirimden önceki fiyat,
- * indirimin başladığı tarihten önceki 30 gün içinde uygulanan EN DÜŞÜK fiyattır.
+ * Yasal dayanak: Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği, madde 14/3
+ * (1 Temmuz 2026 tarihli ve 33297 sayılı Resmî Gazete'deki değişiklik, 1 Ağustos 2026'da
+ * yürürlüğe girdi). İndirimden önceki fiyat, indirimin başlangıç tarihinden önceki son
+ * 10 gün içinde uygulanan EN DÜŞÜK fiyattır. (2022–2026 arasında bu süre 30 gündü.)
  *
  * Motor şunu yapar:
  *  1. İndirimin ne zaman başladığını bulur (üstü çizili fiyatın aynı kaldığı ilk kayıt).
- *  2. O tarihten önceki 30 günün en düşük fiyatını (yasal referans) hesaplar.
+ *  2. O tarihten önceki son 10 günün en düşük fiyatını (yasal referans) hesaplar.
  *  3. Mağazanın iddia ettiği indirim oranını gerçek oranla karşılaştırır.
  *  4. "Önce bindirim sonra indirim" örüntüsünü ve hiç uygulanmamış liste fiyatını işaretler.
  */
 
 export const DAY = 24 * 60 * 60 * 1000;
-export const LEGAL_WINDOW_DAYS = 30;
+/** Yasal pencere (gün). 1 Ağustos 2026'dan önce 30 gündü; yönetmelik değişikliğiyle 10 gün oldu. */
+export const LEGAL_WINDOW_DAYS = 10;
 /** Karar vermek için indirimden önce en az bu kadar günlük veri gerekir. */
 export const MIN_COVERAGE_DAYS = 7;
 /** İddia ile gerçek arasındaki fark bu kadar puanı aşarsa "şişirilmiş" sayılır. */
@@ -35,7 +37,7 @@ export interface DiscountAnalysis {
   listPrice: number | null;
   /** Mağazanın iddia ettiği indirim (0-1) */
   claimedPct: number | null;
-  /** İndirimden önceki 30 günün en düşük fiyatı (yasal referans) */
+  /** İndirimden önceki son 10 günün en düşük fiyatı (yasal referans) */
   referencePrice: number | null;
   referenceAt: string | null;
   /** Yasal referansa göre gerçek indirim (negatifse fiyat aslında yüksek) */
@@ -44,7 +46,7 @@ export interface DiscountAnalysis {
   /** İndirimden önce kaç günlük veri var */
   coverageDays: number;
   dataPoints: number;
-  /** Üstü çizili fiyat son 30 günde hiç uygulanmadıysa true */
+  /** Üstü çizili fiyat yasal pencerede (son 10 gün) hiç uygulanmadıysa true */
   listPriceNeverCharged: boolean | null;
   /** İndirimden kısa süre önce yapılan zam */
   priceHike: PriceHike | null;
@@ -77,7 +79,7 @@ export function analyzeDiscount(snapshots: PriceSnapshot[]): DiscountAnalysis {
   const startTime = Date.parse(s[startIdx].capturedAt);
   const windowStart = startTime - LEGAL_WINDOW_DAYS * DAY;
 
-  // 2) Yasal pencere: [başlangıç - 30 gün, başlangıç). Pencere başlamadan önceki son
+  // 2) Yasal pencere: [başlangıç - 10 gün, başlangıç). Pencere başlamadan önceki son
   //    kayıt da pencerenin ilk anında geçerli olan fiyattır, o yüzden dahil edilir.
   const before = s.slice(0, startIdx);
   const inWindow = before.filter((x) => Date.parse(x.capturedAt) >= windowStart);
@@ -145,7 +147,7 @@ export function summarize(a: Omit<DiscountAnalysis, "summary">): string {
   switch (a.verdict) {
     case "no_claim":
       return a.referencePrice
-        ? `Mağaza şu an indirim iddia etmiyor. Son 30 günün en düşük fiyatı ${tl(a.referencePrice)}.`
+        ? `Mağaza şu an indirim iddia etmiyor. Son 10 günün en düşük fiyatı ${tl(a.referencePrice)}.`
         : "Mağaza şu an indirim iddia etmiyor.";
     case "insufficient_data":
       return `Mağaza ${pct(a.claimedPct!)} indirim iddia ediyor, ancak indirimden önce yalnızca ${a.coverageDays} günlük fiyat kaydımız var. Kesin karar için en az ${MIN_COVERAGE_DAYS} gün gerekiyor.`;
@@ -160,8 +162,8 @@ export function summarize(a: Omit<DiscountAnalysis, "summary">): string {
       return parts.join(" ");
     }
     case "inflated":
-      return `Mağaza ${pct(a.claimedPct!)} indirim iddia ediyor; son 30 günün en düşük fiyatına (${tl(a.referencePrice!)}) göre gerçek indirim ${pct(a.realPct!)}.${a.listPriceNeverCharged ? " Üstü çizili fiyat son 30 günde hiç uygulanmamış." : ""}`;
+      return `Mağaza ${pct(a.claimedPct!)} indirim iddia ediyor; son 10 günün en düşük fiyatına (${tl(a.referencePrice!)}) göre gerçek indirim ${pct(a.realPct!)}.${a.listPriceNeverCharged ? " Üstü çizili fiyat son 10 günde hiç uygulanmamış." : ""}`;
     case "genuine":
-      return `İndirim gerçek görünüyor: son 30 günün en düşük fiyatı ${tl(a.referencePrice!)}, bugünkü fiyat ${tl(a.price)} (gerçek indirim ${pct(a.realPct!)}).`;
+      return `İndirim gerçek görünüyor: son 10 günün en düşük fiyatı ${tl(a.referencePrice!)}, bugünkü fiyat ${tl(a.price)} (gerçek indirim ${pct(a.realPct!)}).`;
   }
 }
