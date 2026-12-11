@@ -1,11 +1,11 @@
 import { SERVER_STORES, STORE_LABELS, type ScrapedProduct } from "../types";
 import { parseAmazon } from "./amazon";
-import { BlockedError, ExtensionOnlyError, ParseError } from "./errors";
+import { BlockedError, ExtensionOnlyError, NotFoundError, ParseError } from "./errors";
 import { parseTrendyol } from "./trendyol";
 import { normalizeProductUrl } from "./url";
 
 export { normalizeProductUrl, UnsupportedUrlError } from "./url";
-export { BlockedError, ExtensionOnlyError, ParseError } from "./errors";
+export { BlockedError, ExtensionOnlyError, NotFoundError, ParseError } from "./errors";
 
 const USER_AGENT =
   process.env.SCRAPER_USER_AGENT ??
@@ -45,10 +45,27 @@ export async function fetchHtml(url: string, timeoutMs = 15000): Promise<string>
     if (res.status === 403 || res.status === 429 || res.status === 503) {
       throw new BlockedError(`Site isteği reddetti (HTTP ${res.status}).`);
     }
+    if (res.status === 404 || res.status === 410) {
+      throw new NotFoundError(`Ürün sayfası bulunamadı (HTTP ${res.status}); ürün mağazadan kaldırılmış olabilir.`);
+    }
     if (!res.ok) throw new Error(`Sayfa indirilemedi (HTTP ${res.status}${res.url !== url ? `, yönlendirildi: ${new URL(res.url).pathname.slice(0, 60)}` : ""}).`);
+    if (res.url && res.url !== url && isRedirectAwayFromProduct(url, res.url)) {
+      throw new NotFoundError("Ürün sayfası başka bir sayfaya yönlendirildi; ürün mağazadan kaldırılmış olabilir.");
+    }
     return await res.text();
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/** Aynı sitede ürün sayfasından ürün olmayan bir sayfaya (arama, kategori, ana sayfa) yönlendirildi mi? */
+function isRedirectAwayFromProduct(from: string, to: string): boolean {
+  try {
+    if (new URL(from).hostname !== new URL(to).hostname) return false; // bölge/alan adı yönlendirmesi: kaldırılma sayılmaz
+    normalizeProductUrl(to);
+    return false; // hâlâ bir ürün sayfası
+  } catch {
+    return true;
   }
 }
 

@@ -82,7 +82,7 @@ create table if not exists public.alerts (
   watch_id   uuid not null references public.watches(id) on delete cascade,
   user_id    uuid not null references auth.users(id) on delete cascade,
   product_id uuid not null references public.products(id) on delete cascade,
-  kind       text not null check (kind in ('price_drop', 'target_hit', 'fake_discount')),
+  kind       text not null check (kind in ('price_drop', 'target_hit', 'fake_discount', 'out_of_stock', 'back_in_stock', 'unavailable')),
   message    text not null,
   email_status text,
   created_at timestamptz not null default now()

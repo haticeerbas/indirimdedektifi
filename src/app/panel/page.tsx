@@ -10,7 +10,20 @@ import { STORE_LABELS } from "@/lib/types";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Takiplerim" };
 
-const ALERT_LABEL = { price_drop: "Fiyat düştü", target_hit: "Hedef fiyat", fake_discount: "Yanıltıcı indirim" } as const;
+const ALERT_LABEL = {
+  price_drop: "Fiyat düştü",
+  target_hit: "Hedef fiyat",
+  fake_discount: "Yanıltıcı indirim",
+  out_of_stock: "Stokta kalmadı",
+  back_in_stock: "Yeniden stokta",
+  unavailable: "Ürün bulunamıyor",
+} as const;
+const NEGATIVE_ALERTS = new Set(["fake_discount", "out_of_stock", "unavailable"]);
+const EMAIL_LABEL: Record<string, string> = {
+  sent: "E-posta gönderildi",
+  failed: "E-posta gönderilemedi",
+  skipped: "E-posta gönderilmedi",
+};
 
 export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
   const user = await currentUser();
@@ -90,17 +103,20 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
         <aside>
           <h2 className="font-display text-lg font-bold mb-4">Son bildirimler</h2>
           {alerts.length === 0 ? (
-            <p className="text-sm text-muted">Fiyat düştüğünde ya da yanıltıcı bir indirim başladığında burada ve e-postanızda göreceksiniz.</p>
+            <p className="text-sm text-muted">Fiyat düştüğünde, yanıltıcı bir indirim başladığında ya da ürün stoktan çıktığında burada ve e-postanızda göreceksiniz.</p>
           ) : (
             <ol className="space-y-5">
               {alerts.map((al) => (
                 <li key={al.id} className="border-l-2 border-line pl-4">
-                  <p className={`text-sm font-semibold ${al.kind === "fake_discount" ? "text-fake" : "text-genuine"}`}>{ALERT_LABEL[al.kind]}</p>
+                  <p className={`text-sm font-semibold ${NEGATIVE_ALERTS.has(al.kind) ? "text-fake" : "text-genuine"}`}>{ALERT_LABEL[al.kind]}</p>
                   <Link href={`/urun/${al.productId}`} className="block text-sm font-medium hover:underline line-clamp-1 mt-0.5">
                     {al.productTitle}
                   </Link>
                   <p className="text-sm text-ink-2 mt-1 line-clamp-3">{al.message}</p>
-                  <p className="text-xs text-muted mt-1">{new Date(al.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}</p>
+                  <p className="text-xs text-muted mt-1">
+                    {new Date(al.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}
+                    {al.emailStatus && EMAIL_LABEL[al.emailStatus] ? ` · ${EMAIL_LABEL[al.emailStatus]}` : null}
+                  </p>
                 </li>
               ))}
             </ol>

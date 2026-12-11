@@ -4,7 +4,7 @@ import { decideAlerts } from "./alerts";
 import { analyzeDiscount, DAY, type DiscountAnalysis } from "./detector";
 import { alertMessage, sendAlertEmail, type AlertEmail } from "./email";
 import { bestCandidate, NO_AI_THRESHOLD } from "./matching";
-import { scrapeProduct, BlockedError } from "./scrapers";
+import { scrapeProduct, BlockedError, NotFoundError } from "./scrapers";
 import { SERVER_STORES, type PriceSnapshot, type ScrapedProduct, type SnapshotSource } from "./types";
 
 /**
@@ -57,6 +57,9 @@ export interface SaveResult {
   productId: string;
   isNew: boolean;
   previousPrice: number | null;
+  /** Bir önceki kayıttaki stok durumu (ilk kayıtta null) ve şu anki durum. */
+  previousInStock: boolean | null;
+  inStock: boolean;
   analysis: DiscountAnalysis;
 }
 
@@ -131,7 +134,7 @@ export async function saveScrape(db: SupabaseClient, p: ScrapedProduct, source: 
   });
 
   if (!existing) await tryMatch(db, productId, p).catch((e) => console.warn("[match]", e));
-  return { productId, isNew: !existing, previousPrice: prev?.price ?? null, analysis };
+  return { productId, isNew: !existing, previousPrice: prev?.price ?? null, previousInStock: prev?.inStock ?? null, inStock: p.inStock, analysis };
 }
 
 /** Yeni ürünü diğer mağazadaki aynı ürünle eşleştirmeyi dener. */
@@ -155,6 +158,8 @@ export async function processAlerts(db: SupabaseClient, productId: string, title
       price: res.analysis.price,
       previousPrice: res.previousPrice,
       verdict: res.analysis.verdict,
+      inStock: res.inStock,
+      previousInStock: res.previousInStock,
       watch: {
         targetPrice: w.target_price === null ? null : Number(w.target_price),
         notifyOnDrop: w.notify_on_drop,
@@ -179,24 +184,45 @@ export async function processAlerts(db: SupabaseClient, productId: string, title
         realPct: res.analysis.realPct,
         summary: res.analysis.summary,
       };
-      const status = to ? await sendAlertEmail(mail) : "skipped";
-      await db.from("alerts").insert({
-        watch_id: w.id,
-        user_id: w.user_id,
-        product_id: productId,
-        kind,
-        message: alertMessage(mail),
-        email_status: status,
-      });
+      await deliverAlert(db, w, productId, mail);
       sent++;
     }
     await db
       .from("watches")
       .update({
-        last_notified_price: kinds.some((k) => k !== "fake_discount") ? res.analysis.price : w.last_notified_price,
+        last_notified_price: kinds.some((k) => k === "price_drop" || k === "target_hit") ? res.analysis.price : w.last_notified_price,
         last_notified_verdict: kinds.includes("fake_discount") ? res.analysis.verdict : w.last_notified_verdict,
       })
       .eq("id", w.id);
+  }
+  return sent;
+}
+
+/** Bildirimi e-postayla gönderir (adres varsa) ve paneldeki bildirim listesine kaydeder. */
+async function deliverAlert(db: SupabaseClient, w: { id: string; user_id: string }, productId: string, mail: AlertEmail) {
+  const status = mail.to ? await sendAlertEmail(mail) : "skipped";
+  const { error } = await db.from("alerts").insert({
+    watch_id: w.id,
+    user_id: w.user_id,
+    product_id: productId,
+    kind: mail.kind,
+    message: alertMessage(mail),
+    email_status: status,
+  });
+  if (error) console.error("[alerts] kaydedilemedi:", error.message);
+}
+
+/** Ürün sayfasına art arda bu kadar kez ulaşılamazsa "ürün bulunamıyor" bildirimi gönderilir. */
+export const UNAVAILABLE_AFTER = 2;
+
+/** Kaldırılmış görünen bir ürünü takip eden herkese bir kez bildirim gönderir. */
+async function notifyUnavailable(db: SupabaseClient, productId: string, title: string, price: number): Promise<number> {
+  const { data: watches } = await db.from("watches").select("id, user_id").eq("product_id", productId);
+  let sent = 0;
+  for (const w of watches ?? []) {
+    const { data: u } = await db.auth.admin.getUserById(w.user_id);
+    await deliverAlert(db, w, productId, { to: u?.user?.email ?? "", kind: "unavailable", productTitle: title, productId, price });
+    sent++;
   }
   return sent;
 }
@@ -226,7 +252,7 @@ export async function runCollection(db: SupabaseClient, opts: { limit?: number; 
 
   const { data: products } = await db
     .from("products")
-    .select("id, url, title, fail_count")
+    .select("id, url, title, fail_count, current_price")
     .in("id", ids)
     .in("store", SERVER_STORES)
     .order("last_checked_at", { ascending: true })
@@ -245,10 +271,18 @@ export async function runCollection(db: SupabaseClient, opts: { limit?: number; 
       if (err instanceof BlockedError) summary.blocked++;
       else summary.failed++;
       summary.errors.push(`${prod.title.slice(0, 40)}: ${msg}`);
+      const failCount = (prod.fail_count ?? 0) + 1;
       await db
         .from("products")
-        .update({ last_error: msg, fail_count: (prod.fail_count ?? 0) + 1, last_checked_at: new Date().toISOString() })
+        .update({ last_error: msg, fail_count: failCount, last_checked_at: new Date().toISOString() })
         .eq("id", prod.id);
+      // Yalnızca eşiğe ilk ulaşıldığında bildirilir; ürün tekrar okunursa fail_count sıfırlanır.
+      if (err instanceof NotFoundError && failCount === UNAVAILABLE_AFTER) {
+        summary.alerts += await notifyUnavailable(db, prod.id, prod.title, Number(prod.current_price ?? 0)).catch((e) => {
+          console.error("[collect] kaldırılma bildirimi", e);
+          return 0;
+        });
+      }
     }
   }
   return summary;

@@ -129,7 +129,7 @@ export const supabaseRepo: Repo = {
     const db = await createUserClient();
     const { data } = await db
       .from("alerts")
-      .select("id, kind, message, created_at, product_id, products(title)")
+      .select("id, kind, message, email_status, created_at, product_id, products(title)")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(limit);
@@ -138,6 +138,7 @@ export const supabaseRepo: Repo = {
         id: String(a.id),
         kind: a.kind,
         message: a.message,
+        emailStatus: a.email_status ?? null,
         createdAt: a.created_at,
         productId: a.product_id,
         productTitle: a.products?.title ?? "",

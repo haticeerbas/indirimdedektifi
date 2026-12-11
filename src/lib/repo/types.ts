@@ -56,8 +56,10 @@ export interface SiteStats {
 
 export interface AlertRow {
   id: string;
-  kind: "price_drop" | "target_hit" | "fake_discount";
+  kind: "price_drop" | "target_hit" | "fake_discount" | "out_of_stock" | "back_in_stock" | "unavailable";
   message: string;
+  /** E-postanın durumu: sent (gönderildi), failed (gönderilemedi), skipped (gönderilmedi). */
+  emailStatus?: string | null;
   createdAt: string;
   productId: string;
   productTitle: string;

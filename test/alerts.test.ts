@@ -26,6 +26,23 @@ describe("decideAlerts", () => {
     expect(decideAlerts({ price: 1000, previousPrice: 1000, verdict: "fake", watch: { ...watch, lastNotifiedVerdict: "fake" } })).toEqual([]);
   });
 
+  it("stoktan çıkınca bir kez out_of_stock üretir, fiyat bildirimlerini atlar", () => {
+    expect(decideAlerts({ price: 500, previousPrice: 1000, verdict: "no_claim", inStock: false, previousInStock: true, watch })).toEqual([
+      "out_of_stock",
+    ]);
+    expect(decideAlerts({ price: 1000, previousPrice: 1000, verdict: "no_claim", inStock: false, previousInStock: false, watch })).toEqual([]);
+  });
+
+  it("yeniden stoğa girince back_in_stock üretir", () => {
+    expect(decideAlerts({ price: 1000, previousPrice: 1000, verdict: "no_claim", inStock: true, previousInStock: false, watch })).toEqual([
+      "back_in_stock",
+    ]);
+  });
+
+  it("ilk kayıtta stok bildirimi üretmez", () => {
+    expect(decideAlerts({ price: 1000, previousPrice: null, verdict: "no_claim", inStock: false, previousInStock: null, watch })).toEqual([]);
+  });
+
   it("kullanıcı kapattıysa bildirim üretmez", () => {
     const w = { ...watch, notifyOnDrop: false, notifyOnFake: false };
     expect(decideAlerts({ price: 500, previousPrice: 1000, verdict: "fake", watch: w })).toEqual([]);
