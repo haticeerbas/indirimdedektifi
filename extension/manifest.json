@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "İndirim Dedektifi",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürün sayfalarında ilan edilen indirimin gerçek olup olmadığını gösterir.",
   "icons": { "128": "icon128.png" },
   "content_scripts": [

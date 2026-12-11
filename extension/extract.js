@@ -60,7 +60,7 @@
   function isProductPage(store, path) {
     if (store === "trendyol") return /-p-\d+\/?$/.test(path);
     if (store === "amazon") return /\/(dp|gp\/product)\/[A-Z0-9]{10}/i.test(path);
-    if (store === "hepsiburada") return /-p-[A-Za-z0-9-]+\/?$/.test(path) && path.indexOf("/ara") !== 0;
+    if (store === "hepsiburada") return /-pm?-[A-Za-z0-9-]+\/?$/.test(path) && path.indexOf("/ara") !== 0;
     if (store === "n11") return /^\/urun\/.+-\d+\/?$/.test(path);
     return false;
   }

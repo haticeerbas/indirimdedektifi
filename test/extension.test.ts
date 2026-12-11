@@ -23,6 +23,14 @@ describe("eklenti fiyat okuyucu", () => {
     expect(r).toMatchObject({ store: "hepsiburada", price: 230, listPrice: 235, title: "Bepanthol Cilt Bakım Kremi 30 gr", inStock: true });
   });
 
+  it("Hepsiburada: -pm- ile biten satıcı ürün sayfasını da tanır", () => {
+    const r = page(
+      `<head>${ld("1499.00", "Captain Sumo 8000 Surf Olta Makinesi")}</head><body><div data-test-id="price-current-price">1.499,00 TL</div></body>`,
+      "https://www.hepsiburada.com/captain-sumo-8000-surf-olta-makinesi-yuksek-kalite-grafit-malzeme-7-1bb-bilye-sayisi-pm-HB00000UFLHM",
+    );
+    expect(r).toMatchObject({ store: "hepsiburada", price: 1499, title: "Captain Sumo 8000 Surf Olta Makinesi" });
+  });
+
   it("n11: JSON-LD fiyatı ve oldPrice alanını okur", () => {
     const r = page(
       `<head>${ld("369.77", "Bepanthol Sensiderm Egzama Krem 50 G Fiyatları ve Özellikleri")}</head><body><span class="oldPrice unDecoration">462,21 TL</span><div class="newPrice"><ins>369,77 TL</ins></div></body>`,
