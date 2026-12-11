@@ -32,6 +32,16 @@ describe("parsePrice", () => {
 });
 
 describe("normalizeProductUrl", () => {
+  it("Hepsiburada -p- ve -pm- (satıcı) ürün adreslerini tanır", () => {
+    expect(normalizeProductUrl("https://www.hepsiburada.com/bepanthol-cilt-bakim-kremi-30-gr-p-SGBE359-30?magaza=x")).toMatchObject({
+      store: "hepsiburada",
+      externalId: "SGBE359-30",
+    });
+    expect(
+      normalizeProductUrl("https://www.hepsiburada.com/captain-sumo-8000-surf-olta-makinesi-yuksek-kalite-grafit-malzeme-7-1bb-bilye-sayisi-pm-HB00000UFLHM"),
+    ).toMatchObject({ store: "hepsiburada", externalId: "HB00000UFLHM" });
+  });
+
   it("Trendyol takip parametrelerini atar", () => {
     const n = normalizeProductUrl("https://www.trendyol.com/ornek/kulaklik-x200-p-765727212?boutiqueId=61&merchantId=968&sav=true");
     expect(n).toEqual({
@@ -50,6 +60,7 @@ describe("normalizeProductUrl", () => {
 
   it("desteklenmeyen siteleri reddeder", () => {
     expect(() => normalizeProductUrl("https://www.ciceksepeti.com/x-kcm123")).toThrow(UnsupportedUrlError);
+    expect(() => normalizeProductUrl("https://www.hepsiburada.com/ara?q=olta")).toThrow(UnsupportedUrlError);
     expect(() => normalizeProductUrl("https://www.trendyol.com/sr?q=kulaklik")).toThrow(UnsupportedUrlError);
   });
 });

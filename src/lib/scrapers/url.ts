@@ -43,9 +43,10 @@ export function normalizeProductUrl(raw: string): NormalizedUrl {
   }
 
   if (host === "hepsiburada.com") {
-    // Örnek: /bepanthol-cilt-bakim-kremi-30-gr-p-SGBE359-30?magaza=...
-    const m = url.pathname.match(/-p-([A-Za-z0-9-]+?)\/?$/);
-    if (!m || url.pathname.startsWith("/ara")) throw new UnsupportedUrlError("Bu bir Hepsiburada ürün sayfası gibi görünmüyor (adreste -p-<kod> yok).");
+    // Örnekler: /bepanthol-cilt-bakim-kremi-30-gr-p-SGBE359-30?magaza=...
+    //           /captain-sumo-8000-surf-olta-makinesi-...-pm-HB00000UFLHM (satıcı ürün sayfası)
+    const m = url.pathname.match(/-pm?-([A-Za-z0-9-]+?)\/?$/);
+    if (!m || url.pathname.startsWith("/ara")) throw new UnsupportedUrlError("Bu bir Hepsiburada ürün sayfası gibi görünmüyor (adreste -p-<kod> ya da -pm-<kod> yok).");
     const path = url.pathname.replace(/\/$/, "");
     return { store: "hepsiburada", externalId: m[1].toUpperCase(), canonicalUrl: `https://www.hepsiburada.com${path}` };
   }
