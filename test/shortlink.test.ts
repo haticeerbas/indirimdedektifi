@@ -40,6 +40,26 @@ describe("resolveShortLink", () => {
     expect(await resolveShortLink("https://ty.gl/xyz", f)).toBe(PRODUCT);
   });
 
+  it("ara yönlendirme servisini (Adjust) izleyip ürün adresine ulaşır", async () => {
+    const adjust = "https://app.adjust.com/25l4ri4o?campaign=share";
+    const f = fakeFetch({
+      "https://ty.gl/adj": { status: 302, location: adjust },
+      [adjust]: { status: 302, location: PRODUCT },
+    });
+    expect(await resolveShortLink("https://ty.gl/adj", f)).toBe(PRODUCT);
+  });
+
+  it("yönlendirme adresinin içine kodlanmış ürün adresini bulur", async () => {
+    const intent = `intent://product#Intent;scheme=ty;S.browser_fallback_url=${encodeURIComponent(PRODUCT)};end`;
+    const f = fakeFetch({ "https://ty.gl/app": { status: 302, location: intent } });
+    expect(await resolveShortLink("https://ty.gl/app", f)).toBe(PRODUCT);
+  });
+
+  it("iç ağ adreslerine yönlendirmeyi izlemez", async () => {
+    const f = fakeFetch({ "https://ty.gl/ic": { status: 302, location: "https://127.0.0.1/admin" } });
+    await expect(resolveShortLink("https://ty.gl/ic", f)).rejects.toBeInstanceOf(UnsupportedUrlError);
+  });
+
   it("ürün olmayan bir sayfaya açılırsa anlaşılır bir hata verir", async () => {
     const f = fakeFetch({ "https://ty.gl/bos": { status: 302, location: "https://www.trendyol.com/sr?q=olta" } });
     await expect(resolveShortLink("https://ty.gl/bos", f)).rejects.toBeInstanceOf(UnsupportedUrlError);
