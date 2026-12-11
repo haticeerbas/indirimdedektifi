@@ -59,7 +59,7 @@ function decodeLayers(text: string): string[] {
  * adresi arar. Adres düz, kaçışlı (https:\/\/) ya da URL kodlu (https%3A%2F%2F) olabilir.
  */
 export function findProductUrl(text: string): string | null {
-  const re = /https?:\/\/(?:www\.|m\.)?(?:trendyol\.com|amazon\.com\.tr|hepsiburada\.com|n11\.com)[^"'\s<>\\]*/gi;
+  const re = /https?:\/\/(?:www\.|m\.)?(?:trendyol\.com|amazon\.com\.tr|hepsiburada\.com|n11\.com)[^"'\s<>\\;]*/gi; // ";" intent:// parametrelerinin ayırıcısı
   for (const layer of decodeLayers(text.replace(/\\\//g, "/").replace(/&amp;/g, "&"))) {
     for (const hit of layer.match(re) ?? []) {
       if (isProductUrl(hit)) return hit;
