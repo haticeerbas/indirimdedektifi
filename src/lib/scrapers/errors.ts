@@ -23,3 +23,11 @@ export class ExtensionOnlyError extends Error {
     this.name = "ExtensionOnlyError";
   }
 }
+
+/** Ürün sayfası artık yok (HTTP 404/410 ya da ürün dışı bir sayfaya yönlendirme): ürün kaldırılmış olabilir. */
+export class NotFoundError extends Error {
+  constructor(msg: string) {
+    super(msg);
+    this.name = "NotFoundError";
+  }
+}

@@ -1,7 +1,7 @@
 import { env } from "./env";
 import { formatPct, formatTL } from "./price";
 
-export type AlertKind = "price_drop" | "target_hit" | "fake_discount";
+export type AlertKind = "price_drop" | "target_hit" | "fake_discount" | "out_of_stock" | "back_in_stock" | "unavailable";
 
 export interface AlertEmail {
   to: string;
@@ -25,6 +25,12 @@ export function alertSubject(e: AlertEmail): string {
       return `Fiyat düştü: ${short} — ${formatTL(e.price)}`;
     case "fake_discount":
       return `Dikkat, yanıltıcı indirim: ${short}`;
+    case "out_of_stock":
+      return `Stokta kalmadı: ${short}`;
+    case "back_in_stock":
+      return `Yeniden stokta: ${short} — ${formatTL(e.price)}`;
+    case "unavailable":
+      return `Ürün bulunamıyor: ${short}`;
   }
 }
 
@@ -36,12 +42,18 @@ export function alertMessage(e: AlertEmail): string {
       return `Fiyat ${formatTL(e.previousPrice)} → ${formatTL(e.price)} düştü.`;
     case "fake_discount":
       return e.summary ?? `Mağaza ${formatPct(e.claimedPct)} indirim gösteriyor; gerçek indirim ${formatPct(Math.max(0, e.realPct ?? 0))}.`;
+    case "out_of_stock":
+      return "Ürün şu an stokta yok. Yeniden stoğa girdiğinde size haber vereceğiz.";
+    case "back_in_stock":
+      return `Ürün yeniden satışta. Güncel fiyat ${formatTL(e.price)}.`;
+    case "unavailable":
+      return "Ürün sayfasına art arda ulaşılamadı; ürün mağazadan kaldırılmış olabilir. Takibi panelden bırakabilirsiniz.";
   }
 }
 
 function html(e: AlertEmail): string {
   const link = `${env.siteUrl}/urun/${e.productId}`;
-  const color = e.kind === "fake_discount" ? "#B42318" : "#1E6B43";
+  const color = e.kind === "fake_discount" ? "#B42318" : e.kind === "out_of_stock" || e.kind === "unavailable" ? "#B54708" : "#1E6B43";
   return `<!doctype html><html lang="tr"><body style="margin:0;background:#EEF1F5;font-family:Arial,sans-serif;color:#14213D">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">
 <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;padding:28px">
