@@ -26,7 +26,7 @@ export default function ExtensionPage() {
       <ol className="space-y-5">
         {[
           ["Zip dosyasını açın", "İndirdiğiniz dosyaya sağ tıklayıp “Tümünü ayıkla” deyin. İçinden indirim-dedektifi-eklenti klasörü çıkar."],
-          ["Eklentiler sayfasını açın", "Adres çubuğuna chrome://extensions yazın (Edge’de edge://extensions)."],
+          ["Eklentiler sayfasını açın", "Adres çubuğuna chrome://extensions yazın (Edge’de edge://extensions, Brave’de brave://extensions, Opera’da opera://extensions)."],
           ["Geliştirici modunu açın", "Sağ üstteki (Edge’de soldaki) Geliştirici modu anahtarını açın."],
           ["Klasörü yükleyin", "“Paketlenmemiş öğe yükle” düğmesine basıp indirim-dedektifi-eklenti klasörünü seçin."],
           ["Bir ürün sayfası açın", "Trendyol, Amazon.com.tr, Hepsiburada ya da n11’de bir ürün açın; rozet birkaç saniye içinde sağ altta belirir."],

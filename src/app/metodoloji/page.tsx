@@ -100,6 +100,10 @@ export default function MethodPage() {
           yalnızca kullanıcıların takip ettiği ürünler için ve düşük sıklıkta (3 saatte bir, istekler arasında bekleyerek) okuruz; kişisel veri
           toplamayız ve bot korumalarını aşmaya çalışmayız. Engellenen mağazalarda yalnızca kullanıcının kendi ziyaretini kullanırız.
         </li>
+        <li>
+          E-posta bildirimleri ücretsiz planla gönderildiği için şu an yalnızca doğrulanmış tek bir adrese ulaşır; herkese açılması için
+          kendi alan adımızın doğrulanması gerekir. Fiyat takibi ve kararlar bundan etkilenmez.
+        </li>
         <li>Bu site hukuki tavsiye vermez. Kararlar bir şikâyete dayanak olabilecek kayıtlardır, kesin hüküm değildir.</li>
       </ul>
     </article>

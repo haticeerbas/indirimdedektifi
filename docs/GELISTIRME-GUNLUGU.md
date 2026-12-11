@@ -41,7 +41,8 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
   - Eklenti sayfasındaki zip indirme bağlantısı çalışıyor.
   - **Bulunan hata:** Zamanlanmış toplayıcı ilk üç çalıştırmada başarısız oldu; 4 ürünün hepsinde Trendyol "HTTP 403" döndürdü. Toplayıcı Vercel uç noktası üzerinden çalışacak şekilde değiştirildikten sonra elle çalıştırma başarılı oldu ve fiyat kaydı sayısı 5'ten 8'e çıktı.
   - **Gözlem:** Endeks sayfası boş kalıyor, çünkü yeni ürünlerde ilk 7 gün karar verilmiyor. Bu bir hata değil, tasarım gereği; sunumda demo modu ile gösterilecek.
-  - **Gözlem:** E-posta bildirimi için Resend anahtarı tanımlı değil; bildirimler şu an gönderilmiyor.
+  - **Gözlem:** E-posta bildirimi için Resend anahtarı tanımlı değildi; aynı gün eklendi. Ücretsiz planda e-posta yalnızca Resend hesabının sahibine gidebiliyor.
+- **Canlı ortam testi (8 Aralık 2026):** Sayfalar yeniden gezildi. Ana sayfadaki örnek etiketin gerçek sonuç gibi görünmesi, "Nasıl çalışır" adımındaki mağaza listesinin eksikliği ve Amazon bağlantısının formda reddedilmesine rağmen adımda önerilmesi düzeltildi.
 - **Kullanıcı denemeleri** *(ekip üyeleri kendi deneyimlerini ekleyecek)*:
   - Hatice: …
   - Arzu: …
@@ -59,6 +60,8 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 | GitHub Actions toplayıcısı her çalıştırmada başarısız: Trendyol, GitHub'ın ABD sunucularına HTTP 403 döndürüyor | İş akışı artık fiyatı kendisi okumuyor; `CRON_SECRET` ile korunan Vercel (Frankfurt) uç noktasını tetikliyor. Ana sayfaya "Son fiyat kontrolü" saati eklendi |
 | Yeşil iş akışı, ürünlerin gerçekten güncellendiğini garanti etmiyordu | Hiçbir ürün güncellenemezse iş akışı artık kırmızı bitiyor |
 | Toplayıcı 3 saatte en fazla 24 ürün kontrol edebiliyordu | Tur sayısı 8'e çıkarıldı (64 ürün) |
+| GitHub'ın zamanlanmış iş akışı düzensiz çalıştı (yaklaşık 20 saatte yalnızca 1 kez) | İki yedek tetikleyici eklendi: cron-job.org (her 3 saatte bir) ve Vercel Cron (her sabah) |
+| cron-job.org'dan gelen istekler 401 aldı; sebep görünmüyordu | 401 yanıtına sebep alanı eklendi (gizli değeri göstermeden). Sebep "başlık gelmedi" çıktı: cron-job.org özel başlıkları iletmiyordu. Uç nokta, gizli değeri adreste `?anahtar=` ile de kabul edecek şekilde genişletildi; başlıktaki boşluklar da artık yok sayılıyor |
 
 ## Çözülemeyen kısıtlar (sunumda dürüstçe anlatılacak)
 - Fiyat yalnızca kontrol anlarında görülür; birkaç saatlik değişiklikler kaçabilir.
@@ -69,3 +72,5 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 - Topluluk verisi doğrulansa da kötü niyetli gönderimler tamamen engellenemez.
 - Mağazaların kullanım koşulları otomatik veri toplamayı kısıtlayabilir. Riski düşük sıklık, yalnızca herkese açık fiyat ve bot korumasını aşmama ilkeleriyle azaltıyoruz; tamamen ortadan kaldıramıyoruz.
 - Tarayıcı eklentisi henüz Chrome Web Store'da değil; geliştirici moduyla elle kuruluyor.
+- E-posta bildirimleri ücretsiz planda yalnızca tek bir doğrulanmış adrese gidiyor; herkese açmak için alan adı gerekiyor.
+- cron-job.org için gizli değer adreste gönderiliyor; servis geçmişinde görünebilir. Uç nokta yalnızca toplamayı tetiklediği için risk düşük, sızarsa değer yenilenir.

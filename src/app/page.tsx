@@ -91,7 +91,7 @@ export default async function Home() {
         <h2 className="text-3xl font-bold mb-10">Nasıl çalışır</h2>
         <ol className="grid gap-10 md:grid-cols-3">
           {[
-            ["Bağlantıyı yapıştırın", "Trendyol ya da Amazon.com.tr ürün sayfasının adresini girin; fiyatını ve üstü çizili fiyatını okuruz. Hepsiburada ve n11 fiyatları ise tarayıcı eklentisiyle, siz sayfayı ziyaret ettiğinizde kaydedilir."],
+            ["Bağlantıyı yapıştırın", "Trendyol ürün sayfasının adresini girin; fiyatını ve üstü çizili fiyatını okuruz. Amazon.com.tr, Hepsiburada ve n11 fiyatları ise tarayıcı eklentisiyle, siz sayfayı ziyaret ettiğinizde kaydedilir."],
             ["Fiyatı kayda alırız", "Fiyat her 3 saatte bir kontrol edilir ve zaman serisi olarak saklanır. Kanıt, kendi kaydımızdır."],
             ["İddiayı yasayla karşılaştırırız", "İndirim başladığında, önceki 30 günün en düşük fiyatını bulur; gerçek indirimi hesaplar, yanıltıcıysa e-postayla bildiririz."],
           ].map(([t, d], i) => (
