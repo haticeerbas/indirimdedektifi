@@ -1,6 +1,15 @@
 import { z } from "zod";
 import { currentUser, repo } from "@/lib/repo";
-import { BlockedError, ExtensionOnlyError, normalizeProductUrl, ParseError, scrapeProduct, UnsupportedUrlError } from "@/lib/scrapers";
+import {
+  BlockedError,
+  ExtensionOnlyError,
+  extractUrl,
+  normalizeProductUrl,
+  ParseError,
+  resolveShortLink,
+  scrapeProduct,
+  UnsupportedUrlError,
+} from "@/lib/scrapers";
 
 const Body = z.object({ url: z.string().min(8).max(2000) });
 
@@ -13,7 +22,8 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: "Bir ürün bağlantısı yapıştırın." }, { status: 400 });
 
   try {
-    const n = normalizeProductUrl(parsed.data.url);
+    // Telefon uygulamasından gelen metni ve kısa bağlantıları (ör. ty.gl) ürün adresine çevir
+    const n = normalizeProductUrl(await resolveShortLink(extractUrl(parsed.data.url)));
     // Ürün sistemde zaten varsa siteyi tekrar yormadan takibe ekle
     const existing = await repo.findByExternal(n.store, n.externalId);
     if (existing) {
@@ -39,7 +49,7 @@ export async function POST(req: Request) {
     if (err instanceof UnsupportedUrlError) return Response.json({ error: err.message }, { status: 400 });
     if (err instanceof ExtensionOnlyError) return Response.json({ error: err.message, extension: true }, { status: 409 });
     if (err instanceof BlockedError) {
-      const amazon = /amazon\.com\.tr/i.test(parsed.data.url);
+      const amazon = /amazon\.com\.tr|amzn\.(?:eu|to)\/|\/\/a\.co\//i.test(parsed.data.url);
       return Response.json(
         {
           error: amazon

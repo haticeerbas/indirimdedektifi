@@ -49,10 +49,10 @@ export function TrackForm({ initialUrl = "", size = "lg", loggedIn }: { initialU
       <div className="flex flex-col sm:flex-row gap-2">
         <input
           id="track-url"
-          type="url"
+          type="text"
           inputMode="url"
           required
-          placeholder="https://www.trendyol.com/… ürün bağlantısı"
+          placeholder="Trendyol ürün bağlantısı (uygulamadan paylaşılan da olur)"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           aria-invalid={Boolean(error)}
