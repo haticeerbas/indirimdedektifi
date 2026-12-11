@@ -14,10 +14,11 @@ export default function MethodPage() {
 
       <h2>Yasal kural</h2>
       <p>
-        Ticaret Bakanlığı&apos;nın 2022&apos;de Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği ile Fiyat Etiketi Yönetmeliği&apos;nde
-        yaptığı değişikliğe göre, indirimli satışta &quot;indirimden önceki fiyat&quot;, indirimin uygulandığı tarihten önceki{" "}
-        {LEGAL_WINDOW_DAYS} gün içinde uygulanan en düşük fiyattır. Yani bir ürünün fiyatını önce artırıp sonra &quot;indirim&quot; diye eski
-        fiyatına döndürmek, indirim sayılmaz.
+        Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği&apos;nin 14/3 maddesine göre, indirimli satışta &quot;indirimden önceki
+        fiyat&quot;, indirimin başlangıç tarihinden önceki son {LEGAL_WINDOW_DAYS} gün içinde uygulanan en düşük fiyattır. Yani bir ürünün
+        fiyatını önce artırıp sonra &quot;indirim&quot; diye eski fiyatına döndürmek, indirim sayılmaz. Bu süre 2022&apos;den beri 30 gündü;
+        1 Temmuz 2026 tarihli Resmî Gazete&apos;de yayımlanan ve 1 Ağustos 2026&apos;da yürürlüğe giren değişiklikle 10 güne indi. Biz
+        güncel kuralı uyguluyoruz.
       </p>
 
       <h2>Sahte indirim algoritması</h2>

@@ -27,7 +27,7 @@ export default async function IndexPage() {
     <div className="mx-auto max-w-6xl px-5 pt-12">
       <h1 className="text-4xl sm:text-5xl font-extrabold">Sahte İndirim Endeksi</h1>
       <p className="text-lg text-ink-2 mt-4 max-w-[64ch]">
-        Takip ettiğimiz ürünlerde mağazaların ilan ettiği indirimleri, yasal referansa (indirimden önceki 30 günün en düşük fiyatı) göre
+        Takip ettiğimiz ürünlerde mağazaların ilan ettiği indirimleri, yasal referansa (indirimden önceki son 10 günün en düşük fiyatı) göre
         sınıflandırıyoruz. Endeks yalnızca karar verecek kadar fiyat geçmişi olan iddiaları sayar.
       </p>
 

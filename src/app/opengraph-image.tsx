@@ -13,7 +13,7 @@ export default async function Image() {
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontFamily: F.display, fontSize: 104, lineHeight: 1 }}>Bu indirim gerçek mi?</div>
           <div style={{ fontFamily: F.body, fontSize: 34, color: "#C9D2E3", maxWidth: 980, lineHeight: 1.35 }}>
-            İlan edilen indirimi, indirimden önceki 30 günün en düşük fiyatıyla karşılaştırıyoruz.
+            İlan edilen indirimi, indirimden önceki son 10 günün en düşük fiyatıyla karşılaştırıyoruz.
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 40 }}>

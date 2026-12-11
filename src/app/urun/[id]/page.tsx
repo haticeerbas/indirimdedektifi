@@ -151,9 +151,9 @@ function Evidence({ a, communityCount }: { a: DiscountAnalysis; communityCount: 
   const items: [string, string][] = [];
   if (a.discountStartedAt) items.push(["İndirimin görüldüğü ilk gün", longDate(a.discountStartedAt)]);
   if (a.referencePrice && a.referenceAt && a.claimedPct !== null)
-    items.push(["Önceki 30 günün en düşük fiyatı", `${formatTL(a.referencePrice)} (${longDate(a.referenceAt)})`]);
+    items.push(["Önceki 10 günün en düşük fiyatı", `${formatTL(a.referencePrice)} (${longDate(a.referenceAt)})`]);
   if (a.priceHike) items.push(["İndirimden önceki zam", `${formatTL(a.priceHike.fromPrice)} → ${formatTL(a.priceHike.toPrice)}`]);
-  if (a.listPriceNeverCharged) items.push(["Üstü çizili fiyat", "Son 30 günde hiç uygulanmamış"]);
+  if (a.listPriceNeverCharged) items.push(["Üstü çizili fiyat", "Son 10 günde hiç uygulanmamış"]);
   items.push(["Dayanak", `${a.dataPoints} fiyat kaydı, indirim öncesi ${a.coverageDays} gün`]);
   if (communityCount > 0) items.push(["Veri kaynağı", `${communityCount} kayıt eklenti kullanıcılarının ziyaretlerinden`]);
   return (

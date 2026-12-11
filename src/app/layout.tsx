@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
   title: { default: "İndirim Dedektifi — Bu indirim gerçek mi?", template: "%s · İndirim Dedektifi" },
   description:
-    "Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürünlerinin fiyatını takip eder, ilan edilen indirimi son 30 günün en düşük fiyatıyla karşılaştırır ve sahte indirimleri yakalar.",
+    "Trendyol, Amazon.com.tr, Hepsiburada ve n11 ürünlerinin fiyatını takip eder, ilan edilen indirimi indirimden önceki son 10 günün en düşük fiyatıyla karşılaştırır ve sahte indirimleri yakalar.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

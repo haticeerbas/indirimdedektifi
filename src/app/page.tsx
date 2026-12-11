@@ -20,7 +20,7 @@ export default async function Home() {
         <div>
           <h1 className="text-[2.6rem] sm:text-[3.4rem] font-extrabold max-w-[14ch]">Bu indirim gerçek mi?</h1>
           <p className="mt-5 text-lg text-ink-2 max-w-[52ch]">
-            Yasaya göre indirim, son 30 günün en düşük fiyatından hesaplanmalı. Ürün bağlantısını yapıştırın; fiyatını takip edelim,
+            Yasaya göre indirim, indirimden önceki son 10 günün en düşük fiyatından hesaplanmalı. Ürün bağlantısını yapıştırın; fiyatını takip edelim,
             ilan edilen indirimi bu kurala göre kontrol edelim ve gerçekten düştüğünde size e-posta gönderelim.
           </p>
           <div className="mt-8 max-w-xl">
@@ -42,7 +42,7 @@ export default async function Home() {
               <p className="text-ink-2 mt-2 max-w-[60ch]">
                 {misleadingShare !== null ? (
                   <>
-                    Son 30 günün en düşük fiyatına göre yanıltıcı çıkan indirim iddiaları:{" "}
+                    Son 10 günün en düşük fiyatına göre yanıltıcı çıkan indirim iddiaları:{" "}
                     <strong className="num">{formatPct(misleadingShare)}</strong>{" "}
                     <span className="num text-muted">
                       ({stats.claims} iddiadan {stats.misleading} tanesi)
@@ -93,7 +93,7 @@ export default async function Home() {
           {[
             ["Bağlantıyı yapıştırın", "Trendyol ürün sayfasının adresini girin; fiyatını ve üstü çizili fiyatını okuruz. Amazon.com.tr, Hepsiburada ve n11 fiyatları ise tarayıcı eklentisiyle, siz sayfayı ziyaret ettiğinizde kaydedilir."],
             ["Fiyatı kayda alırız", "Fiyat her 3 saatte bir kontrol edilir ve zaman serisi olarak saklanır. Kanıt, kendi kaydımızdır."],
-            ["İddiayı yasayla karşılaştırırız", "İndirim başladığında, önceki 30 günün en düşük fiyatını bulur; gerçek indirimi hesaplar, yanıltıcıysa e-postayla bildiririz."],
+            ["İddiayı yasayla karşılaştırırız", "İndirim başladığında, önceki son 10 günün en düşük fiyatını bulur; gerçek indirimi hesaplar, yanıltıcıysa e-postayla bildiririz."],
           ].map(([t, d], i) => (
             <li key={t} className="grid grid-cols-[auto_1fr] gap-4">
               <span className="font-display text-4xl font-extrabold text-tag-deep num leading-none">{i + 1}</span>

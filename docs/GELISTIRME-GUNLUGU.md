@@ -13,8 +13,8 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 ## Yapay zekânın yönlendirdiği kritik kararlar
 
 1. **Kararı yapay zekâya verdirmemek.** İlk fikir, "bu indirim sahte mi?" sorusunu doğrudan LLM'e sormaktı. Bunun yerine sayısal kararı deterministik bir algoritmaya (`detector.ts`) verdik, LLM'i yalnızca açıklama için kullandık. Gerekçe: LLM sayıları yanlış okuyabilir ya da uydurabilir. Yanlış bir "sahte" etiketi bir mağazaya haksızlık olur ve test edilemez.
-2. **Yasal pencerenin doğru tanımı.** Referans, *bugünden* değil *indirimin başladığı günden* önceki 30 gündür. İndirim 10 gündür sürüyorsa bugünden geriye 30 güne bakmak, indirimli günleri de pencereye katıp sonucu bozar. Bu hata ayıklama sırasında test yazılarak yakalandı (`indirim başlangıcı...` testi).
-3. **Pencere başındaki fiyatı taşımak.** Fiyat yalnızca değiştiğinde kaydedildiği için, 30 günlük pencerenin başında geçerli olan fiyat pencereden önceki son kayıttır. Bu kayıt hesaba katılmazsa referans fiyat eksik çıkar.
+2. **Yasal pencerenin doğru tanımı.** Referans, *bugünden* değil *indirimin başladığı günden* önceki yasal penceredir (bugün 10 gün; 1 Ağustos 2026 öncesinde 30 gün). İndirim birkaç gündür sürüyorsa bugünden geriye bakmak, indirimli günleri de pencereye katıp sonucu bozar. Bu hata ayıklama sırasında test yazılarak yakalandı (`indirim başlangıcı...` testi).
+3. **Pencere başındaki fiyatı taşımak.** Fiyat yalnızca değiştiğinde kaydedildiği için, yasal pencerenin başında geçerli olan fiyat pencereden önceki son kayıttır. Bu kayıt hesaba katılmazsa referans fiyat eksik çıkar.
 4. **Veri tasarrufu.** Fiyat değişmediyse her 3 saatte bir kayıt atmak yerine değişimleri ve günde bir "kalp atışı" kaydını tutuyoruz.
 5. **Ölçülü dil.** LLM'e sistem talimatıyla "dolandırıcı", "hile" gibi kelimeler yasaklandı. Bunun yerine "ilan edilen indirim kayıtlı geçmişimizle uyuşmuyor" ifadesi kullanılıyor.
 6. **Demo modu.** Supabase bağlantısı olmadan da sitenin incelenebilmesi için, açıkça etiketlenmiş deterministik örnek veri üreten bir veri kaynağı eklendi.
@@ -27,7 +27,7 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
   - Türkçe fiyat biçimleri (`1.299,99 TL`, `₺849`, `1.299`)
   - Bağlantı normalleştirme (takip parametreleri, ASIN)
   - Trendyol ve Amazon okuyucuları (örnek HTML dosyalarıyla, yedek kaynaklara düşme dahil)
-  - Tespit motoru: bindirimli sahte indirim, gerçek indirim, şişirilmiş indirim, yetersiz veri, 30 gün sınırı
+  - Tespit motoru: bindirimli sahte indirim, gerçek indirim, şişirilmiş indirim, yetersiz veri, 10 günlük yasal pencere (zam pencerenin dışında kalınca)
   - Tahmin modeli ve kampanya takvimi
   - Bildirim kuralları (tekrar gönderim engeli, %3 eşiği)
   - Topluluk verisi doğrulaması (tekrar engeli, aşırı sapma reddi, güvensiz görsel adresi)
@@ -60,6 +60,7 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 | GitHub Actions toplayıcısı her çalıştırmada başarısız: Trendyol, GitHub'ın ABD sunucularına HTTP 403 döndürüyor | İş akışı artık fiyatı kendisi okumuyor; `CRON_SECRET` ile korunan Vercel (Frankfurt) uç noktasını tetikliyor. Ana sayfaya "Son fiyat kontrolü" saati eklendi |
 | Yeşil iş akışı, ürünlerin gerçekten güncellendiğini garanti etmiyordu | Hiçbir ürün güncellenemezse iş akışı artık kırmızı bitiyor |
 | Toplayıcı 3 saatte en fazla 24 ürün kontrol edebiliyordu | Tur sayısı 8'e çıkarıldı (64 ürün) |
+| Proje 2022 tarihli 30 gün kuralına göre kurulmuştu; yönetmelik 1 Ağustos 2026'da değişmiş ve süre 10 güne inmişti. Yapay zekânın bilgisi bu değişiklikten eskiydi | Sunum hazırlığında yapılan güncel kaynak araştırmasıyla 11 Aralık'ta fark edildi. Yasal pencere 10 güne indirildi; site metinleri, şikâyet dilekçesi ve testler güncellendi, "10 günden eski zam pencere dışında kalır" testi eklendi |
 | GitHub'ın zamanlanmış iş akışı düzensiz çalıştı (yaklaşık 20 saatte yalnızca 1 kez) | İki yedek tetikleyici eklendi: cron-job.org (her 3 saatte bir) ve Vercel Cron (her sabah) |
 | cron-job.org'dan gelen istekler 401 aldı; sebep görünmüyordu | 401 yanıtına sebep alanı eklendi (gizli değeri göstermeden). Sebep "başlık gelmedi" çıktı: cron-job.org özel başlıkları iletmiyordu. Uç nokta, gizli değeri adreste `?anahtar=` ile de kabul edecek şekilde genişletildi; başlıktaki boşluklar da artık yok sayılıyor |
 

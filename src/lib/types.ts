@@ -81,7 +81,7 @@ export type Verdict =
   | "insufficient_data" // karar için yeterli fiyat geçmişi yok
   | "genuine" // iddia edilen indirim gerçek
   | "inflated" // indirim var ama iddia edilenden belirgin şekilde düşük
-  | "fake"; // son 30 günün en düşük fiyatına göre indirim yok
+  | "fake"; // son 10 günün en düşük fiyatına göre indirim yok
 
 export const VERDICT_LABELS: Record<Verdict, string> = {
   no_claim: "İndirim iddiası yok",
