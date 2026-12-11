@@ -5,6 +5,7 @@ import { parseTrendyol } from "./trendyol";
 import { normalizeProductUrl } from "./url";
 
 export { normalizeProductUrl, UnsupportedUrlError } from "./url";
+export { extractUrl, isShortLink, resolveShortLink } from "./shortlink";
 export { BlockedError, ExtensionOnlyError, NotFoundError, ParseError } from "./errors";
 
 const USER_AGENT =
