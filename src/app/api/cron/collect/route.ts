@@ -1,4 +1,4 @@
-import { runCollection } from "@/lib/collector";
+import { runCollection, runStaleCheck } from "@/lib/collector";
 import { env, isDemoMode } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -41,6 +41,12 @@ export async function GET(req: Request) {
       return Response.json({ error: "Yetkisiz.", sebep: "Değer CRON_SECRET ile eşleşmiyor." }, { status: 401 });
     }
   }
-  const summary = await runCollection(createAdminClient(), { limit: 8, delayMs: [1500, 3000] });
-  return Response.json(summary);
+  const db = createAdminClient();
+  const summary = await runCollection(db, { limit: 8, delayMs: [1500, 3000] });
+  // Eklentiyle toplanan ürünlerde uzun süre fiyat gelmemesi: kaldırılmış ya da tükenmiş olabilir
+  const staleAlerts = await runStaleCheck(db).catch((e) => {
+    console.error("[collect] eski veri kontrolü", e);
+    return 0;
+  });
+  return Response.json({ ...summary, alerts: summary.alerts + staleAlerts, staleAlerts });
 }

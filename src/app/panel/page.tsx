@@ -5,6 +5,7 @@ import { TrackForm } from "@/components/track-form";
 import { ProductThumb, VerdictBadge } from "@/components/verdict";
 import { formatTL } from "@/lib/price";
 import { currentUser, repo } from "@/lib/repo";
+import { staleDays } from "@/lib/stale";
 import { STORE_LABELS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -81,6 +82,16 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
                           <span className="min-w-0">
                             <span className="block font-medium group-hover:underline line-clamp-2">{p.title}</span>
                             <span className="block text-sm text-muted">{STORE_LABELS[p.store]}</span>
+                            {(() => {
+                              const days = staleDays(p.store, p.lastCheckedAt);
+                              return days !== null ? (
+                                <span className="block text-sm text-inflated font-medium">
+                                  {days} gündür fiyat gelmedi; kaldırılmış ya da tükenmiş olabilir
+                                </span>
+                              ) : !p.inStock ? (
+                                <span className="block text-sm text-fake font-medium">Stokta yok</span>
+                              ) : null;
+                            })()}
                             <span className="sm:hidden mt-1 flex items-center gap-2 text-sm num">
                               {formatTL(p.currentPrice)} {p.analysis ? <VerdictBadge verdict={p.analysis.verdict} /> : null}
                             </span>

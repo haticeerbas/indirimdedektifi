@@ -19,10 +19,11 @@ export const ObservationSchema = z.object({
   brand: z.string().trim().max(120).nullish(),
   image: z.string().max(1000).nullish(),
   category: z.string().trim().max(120).nullish(),
-  price: z.number().positive().max(10_000_000),
+  /** Stokta olmayan üründe mağaza fiyatı göstermeyebilir: o zaman yalnızca stok bilgisi gelir. */
+  price: z.number().positive().max(10_000_000).nullish(),
   listPrice: z.number().positive().max(100_000_000).nullish(),
   inStock: z.boolean().default(true),
-});
+}).refine((o) => o.price != null || o.inStock === false, { message: "Fiyat eksik.", path: ["price"] });
 export type Observation = z.infer<typeof ObservationSchema>;
 
 /** Aynı ürün için aynı fiyat bu süreden sık kaydedilmez. */
@@ -46,9 +47,18 @@ export function decideObservation(obs: Observation, last: PriceSnapshot | null, 
     return { action: "reject", reason: "Bu mağazanın fiyatları sunucu tarafından toplanıyor." };
   }
 
-  const price = round2(obs.price);
+  // Fiyatı görünmeyen "stokta yok" bildirimi: son bilinen fiyatla yalnızca stok durumu kaydedilir
+  const stockOnly = obs.price == null;
+  if (stockOnly && !last) {
+    return { action: "reject", reason: "Ürün stokta yok ve fiyatı görünmüyor; ilk kayıt için fiyat gerekiyor." };
+  }
+  const price = stockOnly ? last!.price : round2(obs.price!);
   // Üstü çizili fiyat yalnızca satış fiyatından büyük ve makul aralıktaysa kabul edilir
-  const listPrice = obs.listPrice && obs.listPrice > price && obs.listPrice <= price * 10 ? round2(obs.listPrice) : null;
+  const listPrice = stockOnly
+    ? (last!.listPrice ?? null)
+    : obs.listPrice && obs.listPrice > price && obs.listPrice <= price * 10
+      ? round2(obs.listPrice)
+      : null;
   // Görsel adresi yalnızca https ise saklanır (sayfaya keyfi içerik gömülmesin)
   const imageUrl = obs.image && /^https:\/\/[^\s"'<>]+$/.test(obs.image) ? obs.image : null;
 
@@ -66,7 +76,7 @@ export function decideObservation(obs: Observation, last: PriceSnapshot | null, 
     inStock: obs.inStock,
   };
 
-  if (last) {
+  if (last && !stockOnly) {
     const jump = Math.abs(price - last.price) / last.price;
     if (jump > MAX_JUMP) {
       return { action: "reject", reason: `Fiyat son kayda göre %${Math.round(jump * 100)} farklı; doğrulanamadığı için kaydedilmedi.` };
@@ -74,6 +84,9 @@ export function decideObservation(obs: Observation, last: PriceSnapshot | null, 
     const sameValues = last.price === price && (last.listPrice ?? null) === listPrice && last.inStock === obs.inStock;
     const recent = now - Date.parse(last.capturedAt) < DEDUPE_MINUTES * 60_000;
     if (sameValues && recent) return { action: "skip", reason: "Bu fiyat kısa süre önce kaydedildi.", product };
+  }
+  if (stockOnly && last!.inStock === false && now - Date.parse(last!.capturedAt) < DEDUPE_MINUTES * 60_000) {
+    return { action: "skip", reason: "Stok durumu kısa süre önce kaydedildi.", product };
   }
   return { action: "save", product };
 }

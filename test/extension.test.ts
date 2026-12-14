@@ -60,6 +60,17 @@ describe("eklenti fiyat okuyucu", () => {
     expect(page("<body><h1>Ürün</h1></body>", "https://www.n11.com/urun/x-123")).toMatchObject({ price: null });
   });
 
+  it("fiyatı kaldırılmış tükenen üründe yalnızca stok bilgisini gönderir", () => {
+    const r = page("<body><main><h1>Samsung 55 inç LED TV</h1><p>Bu ürün tükendi</p></main></body>", "https://www.n11.com/urun/samsung-55-led-tv-123456");
+    expect(r).toMatchObject({ store: "n11", title: "Samsung 55 inç LED TV", price: null, inStock: false });
+  });
+
+  it("JSON-LD 'OutOfStock' diyorsa fiyat olmasa da stok bilgisini gönderir", () => {
+    const outLd = `<script type="application/ld+json">{"@type":"Product","name":"Brother Yazıcı","offers":{"@type":"Offer","availability":"https://schema.org/OutOfStock"}}</script>`;
+    const r = page(`<head>${outLd}</head><body></body>`, "https://www.hepsiburada.com/brother-yazici-p-HBC00001ABC");
+    expect(r).toMatchObject({ store: "hepsiburada", title: "Brother Yazıcı", price: null, inStock: false });
+  });
+
   it("Türkçe fiyat biçimlerini çözer", () => {
     expect(parsePrice("1.299,90 TL")).toBe(1299.9);
     expect(parsePrice("235 TL")).toBe(235);

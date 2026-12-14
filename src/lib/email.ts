@@ -1,5 +1,6 @@
 import { env } from "./env";
 import { formatPct, formatTL } from "./price";
+import { staleNotice } from "./stale";
 
 export type AlertKind = "price_drop" | "target_hit" | "fake_discount" | "out_of_stock" | "back_in_stock" | "unavailable";
 
@@ -14,6 +15,8 @@ export interface AlertEmail {
   claimedPct?: number | null;
   realPct?: number | null;
   summary?: string;
+  /** "unavailable" bildirimi eklentiden uzun süre fiyat gelmediği için verildiyse gün sayısı. */
+  staleDays?: number;
 }
 
 export function alertSubject(e: AlertEmail): string {
@@ -30,7 +33,7 @@ export function alertSubject(e: AlertEmail): string {
     case "back_in_stock":
       return `Yeniden stokta: ${short} — ${formatTL(e.price)}`;
     case "unavailable":
-      return `Ürün bulunamıyor: ${short}`;
+      return e.staleDays ? `Güncel fiyat alınamıyor: ${short}` : `Ürün bulunamıyor: ${short}`;
   }
 }
 
@@ -47,6 +50,7 @@ export function alertMessage(e: AlertEmail): string {
     case "back_in_stock":
       return `Ürün yeniden satışta. Güncel fiyat ${formatTL(e.price)}.`;
     case "unavailable":
+      if (e.staleDays) return `${staleNotice(e.staleDays)} Takibi panelden bırakabilirsiniz.`;
       return "Ürün sayfasına art arda ulaşılamadı; ürün mağazadan kaldırılmış olabilir. Takibi panelden bırakabilirsiniz.";
   }
 }

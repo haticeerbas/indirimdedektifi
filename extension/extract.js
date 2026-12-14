@@ -97,7 +97,12 @@
       return { store: store, url: loc.href, serverCollected: true };
     }
 
-    if (!price || !title) return { store: store, url: loc.href, price: null };
+    if (!price || !title) {
+      // Tükenen üründe mağaza fiyatı kaldırabiliyor: o zaman yalnızca "stokta yok" bilgisini gönder
+      var soldOut = ld.inStock === false || /stokta yok|tükendi|satışta değil|şu anda mevcut değil/i.test(text(doc, "main") || text(doc, "body") || "");
+      if (title && soldOut) return { store: store, url: loc.href, title: title, price: null, listPrice: null, inStock: false };
+      return { store: store, url: loc.href, price: null };
+    }
     if (!listPrice || listPrice <= price || listPrice > price * 10) listPrice = null;
     return {
       store: store,
