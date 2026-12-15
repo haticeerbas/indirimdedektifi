@@ -88,6 +88,29 @@ describe("decideObservation", () => {
   });
 });
 
+describe("stokta yok bildirimi (fiyat görünmüyor)", () => {
+  const stockOnly = () => obs({ price: undefined, listPrice: undefined, inStock: false });
+
+  it("son bilinen fiyatla yalnızca stok durumunu kaydeder", () => {
+    const d = decideObservation(stockOnly(), last(230, 600), NOW);
+    expect(d.action).toBe("save");
+    if (d.action === "save") expect(d.product).toMatchObject({ price: 230, listPrice: 235, inStock: false });
+  });
+
+  it("hiç kaydı olmayan üründe fiyatsız bildirimi reddeder", () => {
+    expect(decideObservation(stockOnly(), null, NOW).action).toBe("reject");
+  });
+
+  it("stokta olduğu söylenen ama fiyatı olmayan bildirimi şemada reddeder", () => {
+    expect(ObservationSchema.safeParse({ url: "https://www.n11.com/urun/x-123", title: "Ürün", inStock: true }).success).toBe(false);
+  });
+
+  it("stokta yok bilgisini 30 dakika içinde tekrar kaydetmez", () => {
+    const out = { ...last(230, 10), inStock: false };
+    expect(decideObservation(stockOnly(), out, NOW).action).toBe("skip");
+  });
+});
+
 describe("rateLimited", () => {
   it("pencere içindeki istek sınırını uygular", () => {
     const key = "test-ip";

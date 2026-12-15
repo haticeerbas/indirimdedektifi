@@ -12,6 +12,7 @@ import { analyzeDiscount, DAY, LEGAL_WINDOW_DAYS, type DiscountAnalysis } from "
 import { forecast, type Forecast } from "@/lib/forecast";
 import { formatPct, formatTL } from "@/lib/price";
 import { currentUser, repo } from "@/lib/repo";
+import { staleDays, staleNotice } from "@/lib/stale";
 import { STORE_LABELS, type Product } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,15 @@ export default async function ProductPage({ params }: PageProps<"/urun/[id]">) {
           </p>
         </div>
       </header>
+
+      {(() => {
+        const days = staleDays(product.store, product.lastCheckedAt);
+        return days !== null ? (
+          <p role="status" className="mt-6 rounded-lg border border-inflated bg-inflated-bg text-inflated px-4 py-3 text-sm font-medium">
+            {staleNotice(days)}
+          </p>
+        ) : null;
+      })()}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-12">

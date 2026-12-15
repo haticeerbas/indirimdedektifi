@@ -5,7 +5,8 @@ import { analyzeDiscount, DAY, type DiscountAnalysis } from "./detector";
 import { alertMessage, sendAlertEmail, type AlertEmail } from "./email";
 import { bestCandidate, NO_AI_THRESHOLD } from "./matching";
 import { scrapeProduct, BlockedError, NotFoundError } from "./scrapers";
-import { SERVER_STORES, type PriceSnapshot, type ScrapedProduct, type SnapshotSource } from "./types";
+import { STALE_AFTER_DAYS, staleDays } from "./stale";
+import { EXTENSION_STORES, SERVER_STORES, type PriceSnapshot, type ScrapedProduct, type SnapshotSource, type Store } from "./types";
 
 /**
  * VERİ TOPLAMA ÇEKİRDEĞİ (Supabase)
@@ -216,12 +217,12 @@ async function deliverAlert(db: SupabaseClient, w: { id: string; user_id: string
 export const UNAVAILABLE_AFTER = 2;
 
 /** Kaldırılmış görünen bir ürünü takip eden herkese bir kez bildirim gönderir. */
-async function notifyUnavailable(db: SupabaseClient, productId: string, title: string, price: number): Promise<number> {
+async function notifyUnavailable(db: SupabaseClient, productId: string, title: string, price: number, staleDays?: number): Promise<number> {
   const { data: watches } = await db.from("watches").select("id, user_id").eq("product_id", productId);
   let sent = 0;
   for (const w of watches ?? []) {
     const { data: u } = await db.auth.admin.getUserById(w.user_id);
-    await deliverAlert(db, w, productId, { to: u?.user?.email ?? "", kind: "unavailable", productTitle: title, productId, price });
+    await deliverAlert(db, w, productId, { to: u?.user?.email ?? "", kind: "unavailable", productTitle: title, productId, price, staleDays });
     sent++;
   }
   return sent;
@@ -286,4 +287,37 @@ export async function runCollection(db: SupabaseClient, opts: { limit?: number; 
     }
   }
   return summary;
+}
+
+/**
+ * Eklentiyle toplanan (Amazon, Hepsiburada, n11) ve takip edilen ürünlerden STALE_AFTER_DAYS
+ * gündür fiyat gelmeyenleri bulur ve takip edenlere bir kez bildirir. Ürün yeniden okunduğunda
+ * saveScrape fail_count'u sıfırlar; böylece veri tekrar eskirse uyarı yeniden gönderilir.
+ */
+export async function runStaleCheck(db: SupabaseClient, now = Date.now()): Promise<number> {
+  const { data: watched } = await db.from("watches").select("product_id");
+  const ids = [...new Set((watched ?? []).map((w) => w.product_id as string))];
+  if (!ids.length) return 0;
+  const cutoff = new Date(now - STALE_AFTER_DAYS * 86_400_000).toISOString();
+  const { data: products } = await db
+    .from("products")
+    .select("id, title, store, current_price, last_checked_at, fail_count")
+    .in("id", ids)
+    .in("store", EXTENSION_STORES)
+    .lt("last_checked_at", cutoff)
+    .lt("fail_count", UNAVAILABLE_AFTER);
+  let sent = 0;
+  for (const p of products ?? []) {
+    const days = staleDays(p.store as Store, p.last_checked_at as string, now);
+    if (days === null) continue;
+    await db
+      .from("products")
+      .update({ fail_count: UNAVAILABLE_AFTER, last_error: `Eklentiden ${days} gündür fiyat gelmedi.` })
+      .eq("id", p.id);
+    sent += await notifyUnavailable(db, p.id, p.title, Number(p.current_price ?? 0), days).catch((e) => {
+      console.error("[stale] bildirim", e);
+      return 0;
+    });
+  }
+  return sent;
 }

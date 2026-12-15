@@ -59,7 +59,7 @@
       return;
     }
 
-    if (!info.price) return; // fiyat bulunamadı: sessiz kal
+    if (!info.price && info.inStock !== false) return; // fiyat da stok bilgisi de yok: sessiz kal
     fetch(API + "/api/observe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
