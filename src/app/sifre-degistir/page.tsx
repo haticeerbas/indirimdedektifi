@@ -91,7 +91,7 @@ export default async function ChangePasswordPage({ searchParams }: PageProps<"/s
             <button className="w-full h-12 rounded-xl bg-ink text-white font-semibold hover:bg-ink-2">Şifreyi değiştir</button>
           </form>
           <p className="text-sm text-muted mt-6">
-            Şifrenizi unuttuysanız, hesaplara e-posta bağlı olmadığı için sıfırlama bağlantısı gönderilemez; ekibe yazın.
+            Şifrenizi unuttuysanız: hesaplara e-posta bağlı olmadığı için şifre sıfırlanamaz. Giriş sayfasından birkaç saniyede yeni bir hesap açabilirsiniz.
           </p>
         </>
       )}

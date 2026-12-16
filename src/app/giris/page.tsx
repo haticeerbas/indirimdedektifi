@@ -86,7 +86,7 @@ const ERRORS: Record<string, string> = {
   yanlis: "Kullanıcı adı ya da şifre yanlış.",
   kayit: "Hesap açılamadı. Birkaç dakika sonra tekrar deneyin.",
   kayit_kapali: "Yeni kayıtlar şu an kapalı.",
-  onay_ayari: "Hesap açıldı ama oturum başlatılamadı: sitenin e-posta onayı ayarı kapatılmalı. Lütfen ekibe haber verin.",
+  onay_ayari: "Hesap açıldı ama oturum başlatılamadı. Lütfen birkaç dakika sonra kullanıcı adıyla giriş yapmayı deneyin.",
   eposta: "Geçerli bir e-posta adresi yazın.",
   gonderim: "Giriş bağlantısı gönderilemedi. Birkaç dakika sonra tekrar deneyin.",
   sinir:
