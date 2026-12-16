@@ -11,7 +11,7 @@ async function sendLink(formData: FormData) {
   "use server";
   const email = String(formData.get("email") ?? "").trim();
   const ekle = String(formData.get("ekle") ?? "");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/giris?hata=eposta");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect("/giris?hata=eposta#ekip");
   const next = ekle ? `/panel?ekle=${encodeURIComponent(ekle)}` : "/panel";
   const supabase = await createUserClient();
   const { error } = await supabase.auth.signInWithOtp({
@@ -27,7 +27,7 @@ async function sendLink(formData: FormData) {
       : code.includes("rate_limit") || code.includes("rate limit") || error.status === 429
         ? "sinir"
         : "gonderim";
-    redirect(`/giris?hata=${hata}`);
+    redirect(`/giris?hata=${hata}#ekip`);
   }
   redirect(`/giris?gonderildi=${encodeURIComponent(email)}`);
 }
@@ -81,7 +81,7 @@ const ERRORS: Record<string, string> = {
   sinir:
     "Şu an çok fazla giriş e-postası gönderildi; ücretsiz e-posta servisinin saatlik sınırı doldu. Lütfen bir saat sonra tekrar deneyin.",
   yetkisiz:
-    "Bu proje deneme aşamasında olduğu için giriş e-postaları şimdilik yalnızca ekip üyelerinin adreslerine gönderilebiliyor.",
+    "Bu adres bir ekip üyesine ait değil; giriş bağlantısı yalnızca ekip üyelerine gönderilebiliyor. Yukarıdaki kullanıcı adıyla giriş bölümünü kullanın.",
   baglanti: "Giriş bağlantısının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyin.",
 };
 
@@ -108,32 +108,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
         </div>
       ) : (
         <>
-          <p className="text-ink-2 mt-3">Şifre yok. E-posta adresinize tek kullanımlık bir giriş bağlantısı göndereceğiz; fiyat bildirimleri de bu adrese gelecek.</p>
-          <form action={sendLink} className="mt-8 space-y-3">
-            <input type="hidden" name="ekle" value={typeof sp.ekle === "string" ? sp.ekle : ""} />
-            <label htmlFor="email" className="block text-sm font-medium">
-              E-posta adresi
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              className="w-full h-12 rounded-xl border border-line bg-surface px-4 focus:border-ink focus:outline-none"
-            />
-            {error ? (
-              <p role="alert" className="text-sm text-fake">
-                {error}
-              </p>
-            ) : null}
-            <button className="w-full h-12 rounded-xl bg-ink text-white font-semibold hover:bg-ink-2">Giriş bağlantısı gönder</button>
-          </form>
-
-          <section id="kullanici-adi" className="mt-12 border-t border-line pt-8">
+          <p className="text-ink-2 mt-3">Kullanıcı adınızla giriş yapın ya da birkaç saniyede yeni hesap açın.</p>
+          <section id="kullanici-adi" className="mt-8">
             <h2 className="text-xl font-bold">Kullanıcı adıyla giriş</h2>
             <p className="text-ink-2 mt-2 text-sm">
-              E-posta vermeden kullanıcı adı ve şifreyle hesap açabilirsiniz. Bu hesaplarda bildirimler e-postayla değil, panelde görünür.
+              Herkes bu bölümden giriş yapabilir. Hesabınız yoksa kullanıcı adı ve şifre belirleyip &ldquo;Hesap aç&rdquo;a basın; e-posta
+              istenmez. Bildirimleriniz panelde görünür.
             </p>
             <div role="note" className="mt-4 rounded-xl border border-inflated bg-inflated-bg px-4 py-3 text-sm text-inflated">
               <p className="font-semibold">Lütfen kişisel bilgi girmeyin.</p>
@@ -197,6 +177,38 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
                 Şifremi değiştirmek istiyorum
               </a>
             </p>
+          </section>
+
+          <section id="ekip" className="mt-14 border-t border-line pt-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold">Ekip girişi</h2>
+              <span className="rounded-full bg-surface border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2">Yalnızca proje ekibi</span>
+            </div>
+            <p className="text-ink-2 mt-2 text-sm">
+              Bu bölüm yalnızca proje ekibi (Hatice ERBAŞ, Arzu ALCA) içindir. E-posta adresine tek kullanımlık giriş bağlantısı gönderilir;
+              ücretsiz e-posta servisi bu bağlantıyı yalnızca ekip üyelerinin adreslerine gönderebiliyor. Ekip dışındaysanız yukarıdaki
+              kullanıcı adıyla giriş bölümünü kullanın.
+            </p>
+            <form action={sendLink} className="mt-5 space-y-3">
+              <input type="hidden" name="ekle" value={typeof sp.ekle === "string" ? sp.ekle : ""} />
+              <label htmlFor="email" className="block text-sm font-medium">
+                Ekip üyesinin e-posta adresi
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                className="w-full h-12 rounded-xl border border-line bg-surface px-4 focus:border-ink focus:outline-none"
+              />
+              {error ? (
+                <p role="alert" className="text-sm text-fake">
+                  {error}
+                </p>
+              ) : null}
+              <button className="w-full h-12 rounded-xl border border-ink font-semibold hover:bg-surface">Giriş bağlantısı gönder</button>
+            </form>
           </section>
         </>
       )}
