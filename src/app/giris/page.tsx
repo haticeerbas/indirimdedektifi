@@ -182,6 +182,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
                 </button>
               </div>
             </form>
+            <p className="text-sm mt-4">
+              <a href="/sifre-degistir" className="underline underline-offset-4 text-ink-2 hover:text-ink">
+                Şifremi değiştirmek istiyorum
+              </a>
+            </p>
           </section>
         </>
       )}

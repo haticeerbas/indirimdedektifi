@@ -40,7 +40,12 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
           <h1 className="text-3xl font-bold">Takiplerim</h1>
           <p className="text-muted mt-1">{displayName(user.email)}</p>
           {isNicknameEmail(user.email) ? (
-            <p className="text-sm text-muted mt-1">Kullanıcı adıyla girdiğiniz için bildirimler e-postayla değil, yalnızca bu sayfada görünür.</p>
+            <p className="text-sm text-muted mt-1">
+              Kullanıcı adıyla girdiğiniz için bildirimler e-postayla değil, yalnızca bu sayfada görünür.{" "}
+              <Link href="/sifre-degistir" className="underline underline-offset-4 hover:text-ink">
+                Şifre değiştir
+              </Link>
+            </p>
           ) : null}
         </div>
         {!user.isDemo ? (
