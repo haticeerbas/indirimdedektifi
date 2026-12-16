@@ -60,3 +60,34 @@ export function passwordChangeError(current: string, next: string, repeat: strin
 export function looksPersonal(nick: string): boolean {
   return /\d{7,}/.test(nick);
 }
+
+/**
+ * RASTGELE KULLANICI ADI
+ *
+ * Yeni hesaplarda kullanıcı adını site üretir (renk + meyve, ör. "pembemuz"); böylece kullanıcı adına
+ * kişisel bilgi yazılamaz. Ad alınmışsa sonuna 4 haneli rastgele bir sayı eklenir ("pembemuz4821").
+ * Kelimeler Türkçe karakter içermez ki her klavyede kolayca yazılsın. En uzun ad 8 + 8 + 4 = 20 karakter.
+ */
+export const COLORS = [
+  "pembe", "mavi", "yesil", "sari", "mor", "turuncu", "beyaz", "lacivert", "bordo",
+  "gri", "kirmizi", "altin", "gumus", "eflatun", "lila", "turkuaz", "krem", "siyah",
+] as const;
+
+export const FRUITS = [
+  "muz", "elma", "armut", "kiraz", "cilek", "karpuz", "kavun", "uzum", "incir", "erik", "seftali",
+  "kayisi", "portakal", "limon", "nar", "ayva", "dut", "visne", "ananas", "kivi", "mango", "hurma",
+  "greyfurt", "avokado", "ahududu", "mandalin",
+] as const;
+
+/** 0 ≤ n < max aralığında rastgele tamsayı üreten fonksiyon (testte sabitlenebilir). */
+export type RandomInt = (max: number) => number;
+
+/**
+ * attempt 0: "pembemuz"; sonraki denemeler: "pembemuz4821" gibi.
+ * randomInt varsayılan olarak Node'un güvenli rastgele sayı üreticisidir (crypto.randomInt).
+ */
+export function randomNickname(randomInt: RandomInt, attempt = 0): string {
+  const color = COLORS[randomInt(COLORS.length)];
+  const fruit = FRUITS[randomInt(FRUITS.length)];
+  return attempt === 0 ? `${color}${fruit}` : `${color}${fruit}${1000 + randomInt(9000)}`;
+}
