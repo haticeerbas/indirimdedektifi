@@ -15,7 +15,7 @@
 | "Önce bindirim sonra indirim" | İndirimden önce yapılan zam ve hiç uygulanmamış liste fiyatı ayrıca işaretlenir |
 | Şimdi al mı, bekle mi? | Fiyatın geçmişteki konumu, eğilim ve kampanya takvimine dayalı açıklanabilir tahmin |
 | Bildirimler | Hedef fiyat, %3+ düşüş, yanıltıcı indirim, stok bitti / geri geldi, ürün bulunamıyor; eklenti mağazalarında 3 gündür fiyat gelmezse "güncel fiyat alınamıyor". Ekibe e-postayla, diğer kullanıcılara panelde |
-| İki giriş yolu | Herkes e-posta vermeden **kullanıcı adı + şifre** ile hesap açar (KVKK uyarısı, telefon/kimlik numarasına benzeyen adlar reddedilir, şifre değiştirme sayfası). Ekip e-postaya gelen bağlantıyla girer |
+| İki giriş yolu | Herkes e-posta vermeden yalnızca **şifre** belirleyerek hesap açar; kullanıcı adını site üretir (renk + meyve, ör. `pembemuz`), böylece kişisel bilgi girilemez. Şifre değiştirme sayfası var. Ekip e-postaya gelen bağlantıyla girer |
 | Hesabımı sil | Panelden tek tıkla kalıcı silme (KVKK m.11); takipler ve bildirimler de silinir |
 | Yapay zekâ notu | Gemini, sayısal analizi sade Türkçeyle açıklar |
 | Şikâyet dilekçesi | Ticaret Bakanlığı'na iletilebilecek taslak, fiyat kanıtıyla |

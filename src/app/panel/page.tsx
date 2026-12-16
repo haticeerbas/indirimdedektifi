@@ -29,7 +29,7 @@ const EMAIL_LABEL: Record<string, string> = {
 
 export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
   const user = await currentUser();
-  const { ekle, hata } = await searchParams;
+  const { ekle, hata, yeni } = await searchParams;
   if (!user) redirect(`/giris${typeof ekle === "string" ? `?ekle=${encodeURIComponent(ekle)}` : ""}`);
   const [watches, alerts] = await Promise.all([repo.listWatches(user.id), repo.listAlerts(user.id, 8)]);
 
@@ -38,6 +38,12 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Takiplerim</h1>
+          {yeni === "1" && isNicknameEmail(user.email) ? (
+            <div role="status" className="mt-4 rounded-xl border border-genuine bg-genuine-bg px-4 py-3 text-genuine">
+              <p className="font-semibold">Hesabınız açıldı. Kullanıcı adınız: <span className="font-display text-xl">{displayName(user.email)}</span></p>
+              <p className="text-sm mt-1">Bu adı not alın; giriş yaparken bu adı ve belirlediğiniz şifreyi kullanacaksınız.</p>
+            </div>
+          ) : null}
           <p className="text-muted mt-1">{displayName(user.email)}</p>
           {isNicknameEmail(user.email) ? (
             <p className="text-sm text-muted mt-1">
