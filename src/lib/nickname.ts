@@ -43,3 +43,12 @@ export function displayName(email: string | null | undefined): string {
   if (!email) return "";
   return isNicknameEmail(email) ? email.slice(0, email.indexOf("@")) : email;
 }
+
+/** Şifre değiştirme formunu denetler; sorun yoksa null, varsa hata kodunu döndürür. */
+export function passwordChangeError(current: string, next: string, repeat: string): "eksik" | "kisa" | "eslesmiyor" | "ayni" | null {
+  if (!current || !next || !repeat) return "eksik";
+  if (next.length < PASSWORD_MIN) return "kisa";
+  if (next !== repeat) return "eslesmiyor";
+  if (next === current) return "ayni";
+  return null;
+}

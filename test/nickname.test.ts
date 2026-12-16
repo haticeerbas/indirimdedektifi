@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName, isNicknameEmail, NICK_DOMAIN, nicknameToEmail, normalizeNickname } from "@/lib/nickname";
+import { displayName, isNicknameEmail, NICK_DOMAIN, nicknameToEmail, normalizeNickname, passwordChangeError } from "@/lib/nickname";
 
 describe("kullanıcı adıyla giriş", () => {
   it("kullanıcı adını küçük harfe ve Türkçe karakterleri İngilizce karşılığına çevirir", () => {
@@ -27,5 +27,13 @@ describe("kullanıcı adıyla giriş", () => {
   it("panelde kullanıcı adı hesabında adı, diğerlerinde e-postayı gösterir", () => {
     expect(displayName(nicknameToEmail("hoca"))).toBe("hoca");
     expect(displayName("hatice_erbas@anadolu.edu.tr")).toBe("hatice_erbas@anadolu.edu.tr");
+  });
+
+  it("şifre değiştirme formunu denetler", () => {
+    expect(passwordChangeError("eskisifre1", "yenisifre1", "yenisifre1")).toBeNull();
+    expect(passwordChangeError("", "yenisifre1", "yenisifre1")).toBe("eksik");
+    expect(passwordChangeError("eskisifre1", "kisa", "kisa")).toBe("kisa");
+    expect(passwordChangeError("eskisifre1", "yenisifre1", "yenisifre2")).toBe("eslesmiyor");
+    expect(passwordChangeError("aynisifre1", "aynisifre1", "aynisifre1")).toBe("ayni");
   });
 });
