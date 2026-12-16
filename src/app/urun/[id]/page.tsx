@@ -12,6 +12,7 @@ import { analyzeDiscount, DAY, LEGAL_WINDOW_DAYS, type DiscountAnalysis } from "
 import { forecast, type Forecast } from "@/lib/forecast";
 import { formatPct, formatTL } from "@/lib/price";
 import { currentUser, repo } from "@/lib/repo";
+import { isNicknameEmail } from "@/lib/nickname";
 import { staleDays, staleNotice } from "@/lib/stale";
 import { STORE_LABELS, type Product } from "@/lib/types";
 
@@ -107,6 +108,7 @@ export default async function ProductPage({ params }: PageProps<"/urun/[id]">) {
               productId={product.id}
               tracked={Boolean(watch)}
               loggedIn={Boolean(user)}
+              emailAlerts={!isNicknameEmail(user?.email)}
               productUrl={product.url}
               targetPrice={watch?.targetPrice ?? null}
               notifyOnDrop={watch?.notifyOnDrop ?? true}

@@ -21,7 +21,7 @@ export default async function Home() {
           <h1 className="text-[2.6rem] sm:text-[3.4rem] font-extrabold max-w-[14ch]">Bu indirim gerçek mi?</h1>
           <p className="mt-5 text-lg text-ink-2 max-w-[52ch]">
             Yasaya göre indirim, indirimden önceki son 10 günün en düşük fiyatından hesaplanmalı. Ürün bağlantısını yapıştırın; fiyatını takip edelim,
-            ilan edilen indirimi bu kurala göre kontrol edelim ve gerçekten düştüğünde size e-posta gönderelim.
+            ilan edilen indirimi bu kurala göre kontrol edelim ve gerçekten düştüğünde size haber verelim.
           </p>
           <div className="mt-8 max-w-xl">
             <TrackForm loggedIn={Boolean(user)} />
@@ -93,7 +93,7 @@ export default async function Home() {
           {[
             ["Bağlantıyı yapıştırın", "Trendyol ürün sayfasının adresini girin; fiyatını ve üstü çizili fiyatını okuruz. Amazon.com.tr, Hepsiburada ve n11 fiyatları ise tarayıcı eklentisiyle, siz sayfayı ziyaret ettiğinizde kaydedilir."],
             ["Fiyatı kayda alırız", "Fiyat her 3 saatte bir kontrol edilir ve zaman serisi olarak saklanır. Kanıt, kendi kaydımızdır."],
-            ["İddiayı yasayla karşılaştırırız", "İndirim başladığında, önceki son 10 günün en düşük fiyatını bulur; gerçek indirimi hesaplar, yanıltıcıysa e-postayla bildiririz."],
+            ["İddiayı yasayla karşılaştırırız", "İndirim başladığında, önceki son 10 günün en düşük fiyatını bulur; gerçek indirimi hesaplar, yanıltıcıysa size bildiririz."],
           ].map(([t, d], i) => (
             <li key={t} className="grid grid-cols-[auto_1fr] gap-4">
               <span className="font-display text-4xl font-extrabold text-tag-deep num leading-none">{i + 1}</span>
