@@ -116,7 +116,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
               istenmez. Bildirimleriniz panelde görünür.
             </p>
             <div role="note" className="mt-4 rounded-xl border border-inflated bg-inflated-bg px-4 py-3 text-sm text-inflated">
-              <p className="font-semibold">Lütfen kişisel bilgi girmeyin.</p>
+              <p className="font-semibold">KVKK uyarısı: Lütfen kişisel bilgi girmeyin.</p>
               <ul className="mt-1 list-disc pl-5 space-y-0.5">
                 <li>Kullanıcı adı olarak bir takma ad seçin (ör. kirmizikalem42). Adınızı, soyadınızı, e-posta adresinizi, telefon ya da T.C. kimlik numaranızı kullanmayın.</li>
                 <li>Başka bir sitede (e-posta, banka, sosyal medya) kullandığınız şifreyi kullanmayın; bu siteye özel yeni bir şifre belirleyin.</li>
