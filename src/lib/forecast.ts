@@ -106,6 +106,8 @@ export function forecast(
     .map((x) => ({ t: Date.parse(x.capturedAt) / DAY, y: x.price }));
   const sl = slope(recent);
   const weeklyTrend = sl === null ? null : (sl * 7) / current;
+  // Eğilimin ölçüldüğü gerçek süre: en fazla 14 gün, ama elde daha az kayıt varsa o kadar
+  const trendDays = recent.length > 1 ? recent[recent.length - 1].t - recent[0].t : 0;
 
   const upcoming = campaignsAround(now).find(
     (c) => c.start.getTime() > now.getTime() && (!c.stores || c.stores.includes(opts.store)),
@@ -130,10 +132,10 @@ export function forecast(
   if (weeklyTrend !== null) {
     if (weeklyTrend <= -0.01 && percentile > 0.15) {
       score -= 1;
-      reasons.push(`Fiyat son iki haftadır düşüyor (haftada yaklaşık %${Math.abs(Math.round(weeklyTrend * 100))}).`);
+      reasons.push(`Fiyat ${trendPeriod(trendDays)} düşüyor (haftada yaklaşık %${Math.abs(Math.round(weeklyTrend * 100))}).`);
     } else if (weeklyTrend >= 0.01) {
       score += 1;
-      reasons.push(`Fiyat son iki haftadır yükseliyor (haftada yaklaşık %${Math.round(weeklyTrend * 100)}).`);
+      reasons.push(`Fiyat ${trendPeriod(trendDays)} yükseliyor (haftada yaklaşık %${Math.round(weeklyTrend * 100)}).`);
     }
   }
 
@@ -171,4 +173,10 @@ export function forecast(
       nextCampaign: upcoming && daysUntil !== null ? { name: upcoming.name, daysUntil } : null,
     },
   };
+}
+
+/** Eğilim cümlesindeki süre: 13 günden uzunsa "son iki haftadır", değilse "son N gündür". */
+export function trendPeriod(days: number): string {
+  if (days >= 13) return "son iki haftadır";
+  return `son ${Math.max(1, Math.round(days))} gündür`;
 }
