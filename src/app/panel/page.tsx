@@ -29,7 +29,7 @@ const EMAIL_LABEL: Record<string, string> = {
 
 export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
   const user = await currentUser();
-  const { ekle } = await searchParams;
+  const { ekle, hata } = await searchParams;
   if (!user) redirect(`/giris${typeof ekle === "string" ? `?ekle=${encodeURIComponent(ekle)}` : ""}`);
   const [watches, alerts] = await Promise.all([repo.listWatches(user.id), repo.listAlerts(user.id, 8)]);
 
@@ -145,6 +145,28 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
           )}
         </aside>
       </div>
+
+      {!user.isDemo ? (
+        <section id="hesap-sil" className="mt-16 max-w-xl border-t border-line pt-8">
+          <h2 className="font-display text-lg font-bold">Hesabımı sil</h2>
+          <p className="text-sm text-ink-2 mt-2">
+            Hesabınız, takipleriniz ve bildirimleriniz kalıcı olarak silinir; bu işlem geri alınamaz. Ürünlerin fiyat geçmişi kişisel veri
+            içermediği için sitede kalır.
+          </p>
+          <form action="/auth/delete" method="post" className="mt-4 space-y-3">
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="onay" value="evet" required className="mt-1" />
+              <span>Hesabımı ve tüm takiplerimi kalıcı olarak silmek istiyorum.</span>
+            </label>
+            {hata === "silme_onay" || hata === "silme" ? (
+              <p role="alert" className="text-sm text-fake">
+                {hata === "silme" ? "Hesap silinemedi. Birkaç dakika sonra tekrar deneyin." : "Silmek için kutuyu işaretleyin."}
+              </p>
+            ) : null}
+            <button className="h-11 px-5 rounded-xl border border-fake text-fake font-semibold hover:bg-fake hover:text-white">Hesabımı sil</button>
+          </form>
+        </section>
+      ) : null}
     </div>
   );
 }

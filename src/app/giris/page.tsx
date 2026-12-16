@@ -91,6 +91,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
   const sp = await searchParams;
   if (isDemoMode) redirect(typeof sp.ekle === "string" ? `/panel?ekle=${encodeURIComponent(sp.ekle)}` : "/panel");
   const sent = typeof sp.gonderildi === "string" ? sp.gonderildi : null;
+  const deleted = sp.silindi === "1";
   const hata = typeof sp.hata === "string" ? sp.hata : "";
   const nickError = NICK_ERRORS.has(hata) ? ERRORS[hata] : null;
   const error = !nickError && hata ? (ERRORS[hata] ?? null) : null;
@@ -98,6 +99,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
   return (
     <div className="mx-auto max-w-md px-5 pt-16">
       <h1 className="text-3xl font-bold">Giriş yap</h1>
+      {deleted ? (
+        <p role="status" className="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+          Hesabınız, takipleriniz ve bildirimleriniz silindi.
+        </p>
+      ) : null}
       {sent ? (
         <div className="mt-6 rounded-2xl bg-surface border border-line p-6">
           <p className="font-semibold">Giriş bağlantısını gönderdik.</p>
@@ -155,7 +161,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
                 <span>
                   <span className="font-medium text-ink">Yeni hesap açıyorsam:</span> Yalnızca kullanıcı adım, şifremin
                   şifrelenmiş hâli ve takip ettiğim ürünler, giriş ve bildirim amacıyla Almanya&apos;daki (Frankfurt) sunucularda saklanır; e-posta
-                  ya da başka bir kişisel bilgi istenmez. Kullanıcı adımda ve şifremde kişisel bilgi kullanmadım. Hesaplar süresiz saklanmaz, ekip tarafından düzenli olarak silinir. Okudum, onaylıyorum.
+                  ya da başka bir kişisel bilgi istenmez. Kullanıcı adımda ve şifremde kişisel bilgi kullanmadım. Hesabımı istediğim zaman panelden silebilirim. Okudum, onaylıyorum.
                 </span>
               </label>
               {nickError ? (
