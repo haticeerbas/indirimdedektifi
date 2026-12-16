@@ -11,6 +11,8 @@ interface Props {
   targetPrice: number | null;
   notifyOnDrop: boolean;
   notifyOnFake: boolean;
+  /** false: kullanıcı adıyla açılmış hesap; bildirimler e-postayla değil yalnızca panelde görünür. */
+  emailAlerts?: boolean;
 }
 
 export function WatchSettings(p: Props) {
@@ -24,7 +26,7 @@ export function WatchSettings(p: Props) {
   if (!p.tracked) {
     return (
       <div className="space-y-3">
-        <p className="text-ink-2">Fiyat düştüğünde ya da yanıltıcı indirim başladığında e-posta almak için ürünü takibe alın.</p>
+        <p className="text-ink-2">Fiyat düştüğünde ya da yanıltıcı indirim başladığında haber almak için ürünü takibe alın.</p>
         <button
           type="button"
           disabled={busy}
@@ -80,10 +82,12 @@ export function WatchSettings(p: Props) {
           />
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted text-sm">TL</span>
         </div>
-        <p className="text-xs text-muted mt-1">Fiyat bu tutarın altına inince e-posta gelir.</p>
+        <p className="text-xs text-muted mt-1">
+          {p.emailAlerts === false ? "Fiyat bu tutarın altına inince panelde bildirim görünür." : "Fiyat bu tutarın altına inince e-posta gelir."}
+        </p>
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium mb-1">E-posta gönder</legend>
+        <legend className="text-sm font-medium mb-1">{p.emailAlerts === false ? "Panelde bildir" : "E-posta gönder"}</legend>
         <Check checked={drop} onChange={setDrop} label="Fiyat en az %3 düştüğünde" />
         <Check checked={fake} onChange={setFake} label="Yanıltıcı indirim tespit edildiğinde" />
       </fieldset>

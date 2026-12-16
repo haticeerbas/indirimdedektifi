@@ -123,7 +123,9 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
         <aside>
           <h2 className="font-display text-lg font-bold mb-4">Son bildirimler</h2>
           {alerts.length === 0 ? (
-            <p className="text-sm text-muted">Fiyat düştüğünde, yanıltıcı bir indirim başladığında ya da ürün stoktan çıktığında burada ve e-postanızda göreceksiniz.</p>
+            <p className="text-sm text-muted">{isNicknameEmail(user.email)
+                ? "Fiyat düştüğünde, yanıltıcı bir indirim başladığında ya da ürün stoktan çıktığında burada göreceksiniz."
+                : "Fiyat düştüğünde, yanıltıcı bir indirim başladığında ya da ürün stoktan çıktığında burada ve e-postanızda göreceksiniz."}</p>
           ) : (
             <ol className="space-y-5">
               {alerts.map((al) => (
@@ -135,7 +137,7 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
                   <p className="text-sm text-ink-2 mt-1 line-clamp-3">{al.message}</p>
                   <p className="text-xs text-muted mt-1">
                     {new Date(al.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}
-                    {al.emailStatus && EMAIL_LABEL[al.emailStatus] ? ` · ${EMAIL_LABEL[al.emailStatus]}` : null}
+                    {!isNicknameEmail(user.email) && al.emailStatus && EMAIL_LABEL[al.emailStatus] ? ` · ${EMAIL_LABEL[al.emailStatus]}` : null}
                   </p>
                 </li>
               ))}
