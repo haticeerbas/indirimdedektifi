@@ -14,7 +14,9 @@
 | **Sahte indirim tespiti** | İddia edilen indirim, indirimden önceki son 10 günün en düşük fiyatıyla karşılaştırılır: *gerçek / şişirilmiş / sahte* |
 | "Önce bindirim sonra indirim" | İndirimden önce yapılan zam ve hiç uygulanmamış liste fiyatı ayrıca işaretlenir |
 | Şimdi al mı, bekle mi? | Fiyatın geçmişteki konumu, eğilim ve kampanya takvimine dayalı açıklanabilir tahmin |
-| E-posta bildirimi | Hedef fiyat, %3+ düşüş ve yanıltıcı indirim uyarıları |
+| Bildirimler | Hedef fiyat, %3+ düşüş, yanıltıcı indirim, stok bitti / geri geldi, ürün bulunamıyor; eklenti mağazalarında 3 gündür fiyat gelmezse "güncel fiyat alınamıyor". Ekibe e-postayla, diğer kullanıcılara panelde |
+| İki giriş yolu | Herkes e-posta vermeden **kullanıcı adı + şifre** ile hesap açar (KVKK uyarısı, telefon/kimlik numarasına benzeyen adlar reddedilir, şifre değiştirme sayfası). Ekip e-postaya gelen bağlantıyla girer |
+| Hesabımı sil | Panelden tek tıkla kalıcı silme (KVKK m.11); takipler ve bildirimler de silinir |
 | Yapay zekâ notu | Gemini, sayısal analizi sade Türkçeyle açıklar |
 | Şikâyet dilekçesi | Ticaret Bakanlığı'na iletilebilecek taslak, fiyat kanıtıyla |
 | Mağazalar arası eşleştirme | Aynı ürünün diğer mağazadaki fiyatı |
@@ -22,6 +24,7 @@
 | Tarayıcı eklentisi | Ürün sayfasında "Gerçek indirim: %3" rozeti ([indir](https://indirimdedektifi.vercel.app/eklenti)) |
 | Topluluk katkısı | Sunucu isteklerini engelleyen Amazon, Hepsiburada ve n11'de fiyat, kullanıcının kendi ziyaretinde eklentiyle kaydedilir |
 | Paylaşım kartı | Ürün bağlantısı paylaşıldığında "İddia %50, gerçek %3" görseli |
+| Kısa bağlantılar | Telefondaki Trendyol uygulamasından paylaşılan `ty.gl` bağlantıları çözülür |
 
 ## Mimari
 
@@ -60,7 +63,9 @@ http://localhost:3000 adresini açın. Supabase bilgisi girilmediği için site 
 3. **Authentication** > **URL Configuration**: *Site URL* alanına sitenin adresini (önce `http://localhost:3000`, yayına alınca Vercel adresi) yazın. *Redirect URLs* alanına `http://localhost:3000/**` ve `https://<vercel-adresiniz>/**` ekleyin.
 4. **Project Settings** > **API**: URL, anon ve service_role anahtarlarını kopyalayın.
 
-> Daha önce `schema.sql`'i çalıştırdıysanız, yeni sürüm için `supabase/migrations/002_topluluk_verisi.sql` dosyasını da bir kez çalıştırın.
+> Daha önce `schema.sql`'i çalıştırdıysanız, yeni sürüm için `supabase/migrations/` klasöründeki dosyaları (002, 003) sırayla bir kez çalıştırın.
+>
+> Kullanıcı adıyla kayıt için **Authentication** > **Sign In / Providers** > **Email** altında *Confirm email* kapalı, *Allow new users to sign up* açık olmalı.
 
 ### 2. Ortam değişkenleri
 `.env.example` dosyasını `.env.local` adıyla kopyalayıp doldurun. Gemini anahtarını https://aistudio.google.com/apikey adresinden, Resend anahtarını https://resend.com adresinden alabilirsiniz. İkisi de isteğe bağlıdır.
