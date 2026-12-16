@@ -4,6 +4,7 @@ import { createAdminClient } from "../supabase/admin";
 import { createUserClient } from "../supabase/server";
 import type { Product, Verdict, Watch } from "../types";
 import type { AlertRow, AnalysisRow, ProductWithAnalysis, Repo, WatchWithProduct } from "./types";
+import { cleanProductTitle } from "../title";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const num = (v: any) => (v === null || v === undefined ? null : Number(v));
@@ -14,7 +15,7 @@ function toProduct(r: any): Product {
     store: r.store,
     externalId: r.external_id,
     url: r.url,
-    title: r.title,
+    title: cleanProductTitle(r.title),
     brand: r.brand,
     imageUrl: r.image_url,
     category: r.category,
@@ -141,7 +142,7 @@ export const supabaseRepo: Repo = {
         emailStatus: a.email_status ?? null,
         createdAt: a.created_at,
         productId: a.product_id,
-        productTitle: a.products?.title ?? "",
+        productTitle: a.products?.title ? cleanProductTitle(a.products.title) : "",
       }),
     );
   },
