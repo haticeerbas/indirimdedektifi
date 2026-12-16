@@ -52,3 +52,11 @@ export function passwordChangeError(current: string, next: string, repeat: strin
   if (next === current) return "ayni";
   return null;
 }
+
+/**
+ * Kullanıcı adı telefon ya da T.C. kimlik numarası gibi görünüyor mu? (7 ve daha fazla ardışık rakam)
+ * Kullanıcıların kişisel bilgi girmemesi için bu adlar kabul edilmez.
+ */
+export function looksPersonal(nick: string): boolean {
+  return /\d{7,}/.test(nick);
+}

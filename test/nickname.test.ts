@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName, isNicknameEmail, NICK_DOMAIN, nicknameToEmail, normalizeNickname, passwordChangeError } from "@/lib/nickname";
+import { displayName, isNicknameEmail, NICK_DOMAIN, nicknameToEmail, normalizeNickname, passwordChangeError, looksPersonal } from "@/lib/nickname";
 
 describe("kullanıcı adıyla giriş", () => {
   it("kullanıcı adını küçük harfe ve Türkçe karakterleri İngilizce karşılığına çevirir", () => {
@@ -35,5 +35,12 @@ describe("kullanıcı adıyla giriş", () => {
     expect(passwordChangeError("eskisifre1", "kisa", "kisa")).toBe("kisa");
     expect(passwordChangeError("eskisifre1", "yenisifre1", "yenisifre2")).toBe("eslesmiyor");
     expect(passwordChangeError("aynisifre1", "aynisifre1", "aynisifre1")).toBe("ayni");
+  });
+
+  it("telefon ya da kimlik numarası gibi görünen kullanıcı adlarını yakalar", () => {
+    expect(looksPersonal("05321234567")).toBe(true);
+    expect(looksPersonal("ali12345678901")).toBe(true);
+    expect(looksPersonal("kirmizikalem42")).toBe(false);
+    expect(looksPersonal("ogrenci2026")).toBe(false);
   });
 });
