@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cleanProductTitle } from "./title";
 import { round2 } from "./price";
 import { normalizeProductUrl } from "./scrapers/url";
 import { EXTENSION_STORES, type PriceSnapshot, type ScrapedProduct } from "./types";
@@ -92,12 +93,7 @@ export function decideObservation(obs: Observation, last: PriceSnapshot | null, 
 }
 
 function cleanTitle(t: string): string {
-  return t
-    .replace(/\s+Fiyatları ve Özellikleri\s*$/i, "")
-    .replace(/\s*[-|:]\s*(Hepsiburada|n11|Amazon\.com\.tr)\s*$/i, "")
-    .replace(/^Amazon\.com\.tr\s*:\s*/i, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return cleanProductTitle(t);
 }
 
 /**

@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { cleanProductTitle } from "../title";
 import { parsePrice } from "../price";
 import type { ScrapedProduct } from "../types";
 import { findJsonLdProduct } from "./jsonld";
@@ -65,7 +66,7 @@ export function parseTrendyol(html: string, canonicalUrl: string, externalId: st
 }
 
 function cleanTitle(t: string | undefined): string {
-  return (t ?? "Adsız ürün").replace(/\s*-\s*Trendyol\s*$/i, "").replace(/\s+/g, " ").trim();
+  return cleanProductTitle(t);
 }
 
 function regexNumber(html: string, re: RegExp): number | null {
