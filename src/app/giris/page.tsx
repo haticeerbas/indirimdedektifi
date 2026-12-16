@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { env, isDemoMode } from "@/lib/env";
-import { NICK_MAX, NICK_MIN, PASSWORD_MIN, normalizeNickname, nicknameToEmail } from "@/lib/nickname";
+import { NICK_MAX, NICK_MIN, PASSWORD_MIN, looksPersonal, normalizeNickname, nicknameToEmail } from "@/lib/nickname";
 import { createUserClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +41,7 @@ async function nicknameAuth(formData: FormData) {
   const ekle = String(formData.get("ekle") ?? "");
   const back = (hata: string) => redirect(`/giris?hata=${hata}${ekle ? `&ekle=${encodeURIComponent(ekle)}` : ""}#kullanici-adi`);
   if (!nick) back("kullanici");
+  if (mode === "kayit" && looksPersonal(nick!)) back("kisisel");
   if (password.length < PASSWORD_MIN) back("sifre");
   if (mode === "kayit" && formData.get("onay") !== "evet") back("onay");
 
@@ -68,6 +69,7 @@ async function nicknameAuth(formData: FormData) {
 const ERRORS: Record<string, string> = {
   kullanici: `Kullanıcı adı ${NICK_MIN}–${NICK_MAX} karakter olmalı; harf, rakam, nokta, tire ve alt çizgi kullanılabilir.`,
   sifre: `Şifre en az ${PASSWORD_MIN} karakter olmalı.`,
+  kisisel: "Kullanıcı adında telefon ya da kimlik numarası gibi uzun rakam dizileri kullanılamaz. Bir takma ad seçin.",
   onay: "Kayıt olmak için bilgilendirme metnini onaylayın.",
   alinmis: "Bu kullanıcı adı alınmış. Başka bir ad deneyin ya da giriş yapın.",
   yanlis: "Kullanıcı adı ya da şifre yanlış.",
@@ -83,7 +85,7 @@ const ERRORS: Record<string, string> = {
   baglanti: "Giriş bağlantısının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyin.",
 };
 
-const NICK_ERRORS = new Set(["kullanici", "sifre", "onay", "alinmis", "yanlis", "kayit", "kayit_kapali", "onay_ayari"]);
+const NICK_ERRORS = new Set(["kullanici", "kisisel", "sifre", "onay", "alinmis", "yanlis", "kayit", "kayit_kapali", "onay_ayari"]);
 
 export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
   const sp = await searchParams;
@@ -133,6 +135,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
             <p className="text-ink-2 mt-2 text-sm">
               E-posta vermeden kullanıcı adı ve şifreyle hesap açabilirsiniz. Bu hesaplarda bildirimler e-postayla değil, panelde görünür.
             </p>
+            <div role="note" className="mt-4 rounded-xl border border-inflated bg-inflated-bg px-4 py-3 text-sm text-inflated">
+              <p className="font-semibold">Lütfen kişisel bilgi girmeyin.</p>
+              <ul className="mt-1 list-disc pl-5 space-y-0.5">
+                <li>Kullanıcı adı olarak bir takma ad seçin (ör. kirmizikalem42). Adınızı, soyadınızı, e-posta adresinizi, telefon ya da T.C. kimlik numaranızı kullanmayın.</li>
+                <li>Başka bir sitede (e-posta, banka, sosyal medya) kullandığınız şifreyi kullanmayın; bu siteye özel yeni bir şifre belirleyin.</li>
+              </ul>
+            </div>
             <form action={nicknameAuth} className="mt-5 space-y-3">
               <input type="hidden" name="ekle" value={typeof sp.ekle === "string" ? sp.ekle : ""} />
               <label htmlFor="kullanici" className="block text-sm font-medium">
@@ -146,6 +155,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
                 maxLength={NICK_MAX}
                 autoComplete="username"
                 autoCapitalize="none"
+                placeholder="Takma ad, ör. kirmizikalem42"
                 className="w-full h-12 rounded-xl border border-line bg-surface px-4 focus:border-ink focus:outline-none"
               />
               <label htmlFor="sifre" className="block text-sm font-medium">
@@ -165,7 +175,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
                 <span>
                   <span className="font-medium text-ink">Yeni hesap açıyorsam:</span> Bu site bir ders projesidir. Yalnızca kullanıcı adım, şifremin
                   şifrelenmiş hâli ve takip ettiğim ürünler, giriş ve bildirim amacıyla Almanya&apos;daki (Frankfurt) sunucularda saklanır; e-posta
-                  ya da başka bir kişisel bilgi istenmez. Proje bitince hesaplar silinir. Okudum, onaylıyorum.
+                  ya da başka bir kişisel bilgi istenmez. Kullanıcı adımda ve şifremde kişisel bilgi kullanmadım. Proje bitince hesaplar silinir. Okudum, onaylıyorum.
                 </span>
               </label>
               {nickError ? (
