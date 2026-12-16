@@ -153,9 +153,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
               <label className="flex items-start gap-2 text-sm text-ink-2">
                 <input type="checkbox" name="onay" value="evet" className="mt-1" />
                 <span>
-                  <span className="font-medium text-ink">Yeni hesap açıyorsam:</span> Bu site bir ders projesidir. Yalnızca kullanıcı adım, şifremin
+                  <span className="font-medium text-ink">Yeni hesap açıyorsam:</span> Yalnızca kullanıcı adım, şifremin
                   şifrelenmiş hâli ve takip ettiğim ürünler, giriş ve bildirim amacıyla Almanya&apos;daki (Frankfurt) sunucularda saklanır; e-posta
-                  ya da başka bir kişisel bilgi istenmez. Kullanıcı adımda ve şifremde kişisel bilgi kullanmadım. Proje bitince hesaplar silinir. Okudum, onaylıyorum.
+                  ya da başka bir kişisel bilgi istenmez. Kullanıcı adımda ve şifremde kişisel bilgi kullanmadım. Hesaplar süresiz saklanmaz, ekip tarafından düzenli olarak silinir. Okudum, onaylıyorum.
                 </span>
               </label>
               {nickError ? (
@@ -182,10 +182,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
           <section id="ekip" className="mt-14 border-t border-line pt-8">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-bold">Ekip girişi</h2>
-              <span className="rounded-full bg-surface border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2">Yalnızca proje ekibi</span>
+              <span className="rounded-full bg-surface border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2">Yalnızca ekip</span>
             </div>
             <p className="text-ink-2 mt-2 text-sm">
-              Bu bölüm yalnızca proje ekibi (Hatice ERBAŞ, Arzu ALCA) içindir. E-posta adresine tek kullanımlık giriş bağlantısı gönderilir;
+              Bu bölüm yalnızca ekip üyeleri (Hatice ERBAŞ, Arzu ALCA) içindir. E-posta adresine tek kullanımlık giriş bağlantısı gönderilir;
               ücretsiz e-posta servisi bu bağlantıyı yalnızca ekip üyelerinin adreslerine gönderebiliyor. Ekip dışındaysanız yukarıdaki
               kullanıcı adıyla giriş bölümünü kullanın.
             </p>

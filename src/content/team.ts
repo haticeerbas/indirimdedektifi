@@ -9,8 +9,6 @@ export interface Member {
   photo?: string;
 }
 
-export const COURSE = "Yapay Zekâ Destekli Kodlama — Dönem Sonu Projesi";
-
 export const TEAM: Member[] = [
   {
     name: "Hatice ERBAŞ",
