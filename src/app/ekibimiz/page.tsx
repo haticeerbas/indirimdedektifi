@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { COURSE, TEAM } from "@/content/team";
+import { TEAM } from "@/content/team";
 
 export const metadata: Metadata = { title: "Ekibimiz" };
 
@@ -8,7 +8,7 @@ export default function TeamPage() {
     <div className="mx-auto max-w-5xl px-5 pt-12">
       <h1 className="text-4xl sm:text-5xl font-extrabold">Ekibimiz</h1>
       <p className="text-lg text-ink-2 mt-4 max-w-[60ch]">
-        İndirim Dedektifi, {COURSE} kapsamında geliştirildi. Amacımız, e-ticarette sık karşılaşılan &quot;önce bindirim, sonra
+        İndirim Dedektifi&apos;ni iki kişilik bir ekip olarak geliştirdik. Amacımız, e-ticarette sık karşılaşılan &quot;önce bindirim, sonra
         indirim&quot; uygulamasını veriyle görünür kılmak.
       </p>
       <ul className="mt-12 grid gap-10 md:grid-cols-2">

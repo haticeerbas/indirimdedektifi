@@ -91,6 +91,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
   const sp = await searchParams;
   if (isDemoMode) redirect(typeof sp.ekle === "string" ? `/panel?ekle=${encodeURIComponent(sp.ekle)}` : "/panel");
   const sent = typeof sp.gonderildi === "string" ? sp.gonderildi : null;
+  const deleted = sp.silindi === "1";
   const hata = typeof sp.hata === "string" ? sp.hata : "";
   const nickError = NICK_ERRORS.has(hata) ? ERRORS[hata] : null;
   const error = !nickError && hata ? (ERRORS[hata] ?? null) : null;
@@ -98,6 +99,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
   return (
     <div className="mx-auto max-w-md px-5 pt-16">
       <h1 className="text-3xl font-bold">Giriş yap</h1>
+      {deleted ? (
+        <p role="status" className="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm">
+          Hesabınız, takipleriniz ve bildirimleriniz silindi.
+        </p>
+      ) : null}
       {sent ? (
         <div className="mt-6 rounded-2xl bg-surface border border-line p-6">
           <p className="font-semibold">Giriş bağlantısını gönderdik.</p>
@@ -153,9 +159,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
               <label className="flex items-start gap-2 text-sm text-ink-2">
                 <input type="checkbox" name="onay" value="evet" className="mt-1" />
                 <span>
-                  <span className="font-medium text-ink">Yeni hesap açıyorsam:</span> Bu site bir ders projesidir. Yalnızca kullanıcı adım, şifremin
+                  <span className="font-medium text-ink">Yeni hesap açıyorsam:</span> Yalnızca kullanıcı adım, şifremin
                   şifrelenmiş hâli ve takip ettiğim ürünler, giriş ve bildirim amacıyla Almanya&apos;daki (Frankfurt) sunucularda saklanır; e-posta
-                  ya da başka bir kişisel bilgi istenmez. Kullanıcı adımda ve şifremde kişisel bilgi kullanmadım. Proje bitince hesaplar silinir. Okudum, onaylıyorum.
+                  ya da başka bir kişisel bilgi istenmez. Kullanıcı adımda ve şifremde kişisel bilgi kullanmadım. Hesabımı istediğim zaman panelden silebilirim. Okudum, onaylıyorum.
                 </span>
               </label>
               {nickError ? (
@@ -182,10 +188,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
           <section id="ekip" className="mt-14 border-t border-line pt-8">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-bold">Ekip girişi</h2>
-              <span className="rounded-full bg-surface border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2">Yalnızca proje ekibi</span>
+              <span className="rounded-full bg-surface border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2">Yalnızca ekip</span>
             </div>
             <p className="text-ink-2 mt-2 text-sm">
-              Bu bölüm yalnızca proje ekibi (Hatice ERBAŞ, Arzu ALCA) içindir. E-posta adresine tek kullanımlık giriş bağlantısı gönderilir;
+              Bu bölüm yalnızca ekip üyeleri (Hatice ERBAŞ, Arzu ALCA) içindir. E-posta adresine tek kullanımlık giriş bağlantısı gönderilir;
               ücretsiz e-posta servisi bu bağlantıyı yalnızca ekip üyelerinin adreslerine gönderebiliyor. Ekip dışındaysanız yukarıdaki
               kullanıcı adıyla giriş bölümünü kullanın.
             </p>

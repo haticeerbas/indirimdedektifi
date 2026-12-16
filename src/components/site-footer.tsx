@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COURSE, TEAM } from "@/content/team";
+import { TEAM } from "@/content/team";
 
 export function SiteFooter() {
   return (
@@ -11,7 +11,7 @@ export function SiteFooter() {
             geçmişine dayanır ve kaçırdığımız fiyat değişiklikleri olabilir.
           </p>
           <p>
-            {COURSE} · {TEAM.map((m) => m.name).join(", ")}
+            © 2026 İndirim Dedektifi · {TEAM.map((m) => m.name).join(", ")}
           </p>
         </div>
         <nav className="flex sm:flex-col gap-x-5 gap-y-1.5" aria-label="Alt menü">
