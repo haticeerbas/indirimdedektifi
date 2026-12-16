@@ -68,6 +68,45 @@ export default function MethodPage() {
         olmadığı artı veya eksi puan üretir. Her öneri gerekçeleriyle ve bir güven puanıyla birlikte gösterilir; veri azsa model nötr kalır.
       </p>
 
+      <h3 className="text-lg font-bold mt-8">Puanlar</h3>
+      <div className="overflow-x-auto mt-3">
+        <table className="w-full text-sm border-collapse">
+          <thead>
+            <tr className="border-b border-line text-left">
+              <th className="py-2 pr-4 font-semibold">Durum</th>
+              <th className="py-2 font-semibold text-right">Puan</th>
+            </tr>
+          </thead>
+          <tbody className="text-ink-2 [&_td]:py-2 [&_tr]:border-b [&_tr]:border-line">
+            <tr><td className="pr-4">Fiyat, son 90 günün en ucuz %15&apos;lik bölgesinde</td><td className="text-right font-semibold text-genuine">+2</td></tr>
+            <tr><td className="pr-4">Fiyat, geçmişin ortanca (medyan) değerinin altında</td><td className="text-right font-semibold text-genuine">+1</td></tr>
+            <tr><td className="pr-4">Fiyat, geçmişin pahalı tarafında (aralığın üst %40&apos;ı)</td><td className="text-right font-semibold text-fake">−2</td></tr>
+            <tr><td className="pr-4">Fiyat haftada %1&apos;den fazla yükseliyor (daha da artmadan almak mantıklı)</td><td className="text-right font-semibold text-genuine">+1</td></tr>
+            <tr><td className="pr-4">Fiyat haftada %1&apos;den fazla düşüyor (biraz daha beklemek mantıklı)</td><td className="text-right font-semibold text-fake">−1</td></tr>
+            <tr><td className="pr-4">21 gün içinde büyük bir kampanya dönemi var</td><td className="text-right font-semibold text-fake">−1</td></tr>
+            <tr><td className="pr-4">Gösterilen indirim yanıltıcı (şişirilmiş ya da sahte)</td><td className="text-right font-semibold text-fake">−1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Toplam puan <strong className="text-ink">+2 ve üstüyse</strong> &quot;Şimdi almak mantıklı&quot;, <strong className="text-ink">−2 ve altıysa</strong>{" "}
+        &quot;Beklemek daha iyi&quot;, arada kalırsa &quot;Net bir sinyal yok&quot; denir. Fiyat zaten en ucuz bölgedeyse düşüş eğilimi ve
+        yaklaşan kampanya puan düşürmez.
+      </p>
+
+      <h3 className="text-lg font-bold mt-8">Güven puanı</h3>
+      <p>
+        Güven, iki şeyin çarpımıdır: <strong className="text-ink">sinyalin gücü</strong> (|puan| ÷ 4 + 0,2; en fazla 1) ve{" "}
+        <strong className="text-ink">verinin süresi</strong> (kayıtlı gün ÷ 30; 30 günde tam değer). 5&apos;ten az kayıt ya da 7 günden kısa
+        geçmiş varsa öneri verilmez ve güven 15/100&apos;de kalır. Bu bir olasılık değildir; kaç kuralın aynı yönü gösterdiğini ve ne kadar
+        veriye dayandığını özetler.
+      </p>
+      <p>
+        <strong className="text-ink">Örnek:</strong> Fiyat pahalı tarafta (−2), yükseliyor (+1) ve kampanyaya 17 gün var (−1). Toplam −2, yani
+        &quot;Beklemek daha iyi&quot;. Sinyal gücü 2 ÷ 4 + 0,2 = 0,70; 9 günlük veri için 9 ÷ 30 = 0,30. Güven: 0,70 × 0,30 ≈{" "}
+        <strong className="text-ink">21/100</strong>. Aynı durum 30 günlük veride 70/100 olur.
+      </p>
+
       <h2>Yapay zekânın rolü</h2>
       <p>
         Kararı yapay zekâ vermez. Google Gemini; sayısal analizi sade bir dille açıklamak, şikâyet dilekçesi taslağı yazmak ve farklı
