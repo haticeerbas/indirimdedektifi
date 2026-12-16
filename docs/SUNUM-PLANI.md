@@ -17,8 +17,9 @@ Yönergedeki 8 başlığın hepsi bu akışta yer alıyor. Süre kesin uygulanı
 
 ## Demo için hazırlık
 - **Bugün** 20–30 indirimli Trendyol ürünü takibe alın. Kararlar 7 gün sonra çıkmaya başlar; sunumda canlı sayaç ve "Son fiyat kontrolü" saati sitenin gerçekten çalıştığını gösterir.
-- Karar ekranlarını (sahte / şişirilmiş / gerçek etiketi, grafik, dilekçe, endeks) **demo modunda** gösterin: `.env.local` olmadan `npm run dev` çalıştırınca site açıkça etiketlenmiş örnek verilerle açılır. Bunu jüriye açıkça söyleyin.
-- Demo modunun ve canlı sitenin ekran kaydını yedek olarak hazır tutun.
+- ~~Demo modu~~ (ekip kararıyla kullanılmıyor). 19–20 Aralık'ta endekse bakın: şişirilmiş ya da sahte karar alan ürün varsa demo ve dilekçe onunla canlı gösterilir; yoksa dilekçe sunumdaki örnek slaytla anlatılır. Eski not: `.env.local` olmadan `npm run dev` çalıştırınca site açıkça etiketlenmiş örnek verilerle açılır. Bunu jüriye açıkça söyleyin.
+- Canlı sitenin ekran kaydını yedek olarak hazır tutun (internet sorunu olursa).
+- Hoca ve arkadaşlar giriş sayfasının üstünden kullanıcı adıyla hesap açabilir; ekip e-posta bağlantısıyla girer.
 - Sunumdan hemen önce Actions sekmesinden "Fiyat toplayıcı"yı bir kez elle çalıştırın, yeşil olduğunu görün.
 
 ## Jüriden gelebilecek sorular
