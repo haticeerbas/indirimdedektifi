@@ -5,6 +5,7 @@ import { TrackForm } from "@/components/track-form";
 import { ProductThumb, VerdictBadge } from "@/components/verdict";
 import { formatTL } from "@/lib/price";
 import { currentUser, repo } from "@/lib/repo";
+import { displayName, isNicknameEmail } from "@/lib/nickname";
 import { staleDays } from "@/lib/stale";
 import { STORE_LABELS } from "@/lib/types";
 
@@ -37,7 +38,10 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Takiplerim</h1>
-          <p className="text-muted mt-1">{user.email}</p>
+          <p className="text-muted mt-1">{displayName(user.email)}</p>
+          {isNicknameEmail(user.email) ? (
+            <p className="text-sm text-muted mt-1">Kullanıcı adıyla girdiğiniz için bildirimler e-postayla değil, yalnızca bu sayfada görünür.</p>
+          ) : null}
         </div>
         {!user.isDemo ? (
           <form action="/auth/signout" method="post">

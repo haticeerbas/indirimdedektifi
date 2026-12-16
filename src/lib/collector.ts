@@ -5,6 +5,7 @@ import { analyzeDiscount, DAY, type DiscountAnalysis } from "./detector";
 import { alertMessage, sendAlertEmail, type AlertEmail } from "./email";
 import { bestCandidate, NO_AI_THRESHOLD } from "./matching";
 import { scrapeProduct, BlockedError, NotFoundError } from "./scrapers";
+import { isNicknameEmail } from "./nickname";
 import { STALE_AFTER_DAYS, staleDays } from "./stale";
 import { EXTENSION_STORES, SERVER_STORES, type PriceSnapshot, type ScrapedProduct, type SnapshotSource, type Store } from "./types";
 
@@ -201,7 +202,8 @@ export async function processAlerts(db: SupabaseClient, productId: string, title
 
 /** Bildirimi e-postayla gönderir (adres varsa) ve paneldeki bildirim listesine kaydeder. */
 async function deliverAlert(db: SupabaseClient, w: { id: string; user_id: string }, productId: string, mail: AlertEmail) {
-  const status = mail.to ? await sendAlertEmail(mail) : "skipped";
+  // Kullanıcı adıyla açılan hesapların adresi sahte: onlara e-posta gönderilmez, bildirim panelde görünür
+  const status = mail.to && !isNicknameEmail(mail.to) ? await sendAlertEmail(mail) : "skipped";
   const { error } = await db.from("alerts").insert({
     watch_id: w.id,
     user_id: w.user_id,

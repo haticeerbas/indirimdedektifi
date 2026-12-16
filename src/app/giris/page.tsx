@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { env, isDemoMode } from "@/lib/env";
+import { NICK_MAX, NICK_MIN, PASSWORD_MIN, normalizeNickname, nicknameToEmail } from "@/lib/nickname";
 import { createUserClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,48 @@ async function sendLink(formData: FormData) {
   redirect(`/giris?gonderildi=${encodeURIComponent(email)}`);
 }
 
+/** Kullanıcı adı + şifre ile giriş ya da kayıt (e-posta istenmez; bildirimler panelde görünür). */
+async function nicknameAuth(formData: FormData) {
+  "use server";
+  const mode = formData.get("mod") === "kayit" ? "kayit" : "giris";
+  const nick = normalizeNickname(String(formData.get("kullanici") ?? ""));
+  const password = String(formData.get("sifre") ?? "");
+  const ekle = String(formData.get("ekle") ?? "");
+  const back = (hata: string) => redirect(`/giris?hata=${hata}${ekle ? `&ekle=${encodeURIComponent(ekle)}` : ""}#kullanici-adi`);
+  if (!nick) back("kullanici");
+  if (password.length < PASSWORD_MIN) back("sifre");
+  if (mode === "kayit" && formData.get("onay") !== "evet") back("onay");
+
+  const supabase = await createUserClient();
+  const email = nicknameToEmail(nick!);
+  if (mode === "kayit") {
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { nickname: nick } } });
+    if (error) {
+      console.error("[giris] signUp hatası:", error.code, error.status, error.message);
+      const code = `${error.code ?? ""} ${error.message ?? ""}`.toLowerCase();
+      back(code.includes("already") || code.includes("exists") ? "alinmis" : code.includes("weak") ? "sifre" : code.includes("disabled") ? "kayit_kapali" : "kayit");
+    }
+    // Supabase'te e-posta onayı açıksa oturum açılmaz: ayarın kapatılması gerekir
+    if (!data.session) back("onay_ayari");
+  } else {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      console.error("[giris] signInWithPassword hatası:", error.code, error.status, error.message);
+      back("yanlis");
+    }
+  }
+  redirect(ekle ? `/panel?ekle=${encodeURIComponent(ekle)}` : "/panel");
+}
+
 const ERRORS: Record<string, string> = {
+  kullanici: `Kullanıcı adı ${NICK_MIN}–${NICK_MAX} karakter olmalı; harf, rakam, nokta, tire ve alt çizgi kullanılabilir.`,
+  sifre: `Şifre en az ${PASSWORD_MIN} karakter olmalı.`,
+  onay: "Kayıt olmak için bilgilendirme metnini onaylayın.",
+  alinmis: "Bu kullanıcı adı alınmış. Başka bir ad deneyin ya da giriş yapın.",
+  yanlis: "Kullanıcı adı ya da şifre yanlış.",
+  kayit: "Hesap açılamadı. Birkaç dakika sonra tekrar deneyin.",
+  kayit_kapali: "Yeni kayıtlar şu an kapalı.",
+  onay_ayari: "Hesap açıldı ama oturum başlatılamadı: sitenin e-posta onayı ayarı kapatılmalı. Lütfen ekibe haber verin.",
   eposta: "Geçerli bir e-posta adresi yazın.",
   gonderim: "Giriş bağlantısı gönderilemedi. Birkaç dakika sonra tekrar deneyin.",
   sinir:
@@ -41,11 +83,15 @@ const ERRORS: Record<string, string> = {
   baglanti: "Giriş bağlantısının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyin.",
 };
 
+const NICK_ERRORS = new Set(["kullanici", "sifre", "onay", "alinmis", "yanlis", "kayit", "kayit_kapali", "onay_ayari"]);
+
 export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
   const sp = await searchParams;
   if (isDemoMode) redirect(typeof sp.ekle === "string" ? `/panel?ekle=${encodeURIComponent(sp.ekle)}` : "/panel");
   const sent = typeof sp.gonderildi === "string" ? sp.gonderildi : null;
-  const error = typeof sp.hata === "string" ? ERRORS[sp.hata] : null;
+  const hata = typeof sp.hata === "string" ? sp.hata : "";
+  const nickError = NICK_ERRORS.has(hata) ? ERRORS[hata] : null;
+  const error = !nickError && hata ? (ERRORS[hata] ?? null) : null;
 
   return (
     <div className="mx-auto max-w-md px-5 pt-16">
@@ -81,6 +127,62 @@ export default async function LoginPage({ searchParams }: PageProps<"/giris">) {
             ) : null}
             <button className="w-full h-12 rounded-xl bg-ink text-white font-semibold hover:bg-ink-2">Giriş bağlantısı gönder</button>
           </form>
+
+          <section id="kullanici-adi" className="mt-12 border-t border-line pt-8">
+            <h2 className="text-xl font-bold">Kullanıcı adıyla giriş</h2>
+            <p className="text-ink-2 mt-2 text-sm">
+              E-posta vermeden kullanıcı adı ve şifreyle hesap açabilirsiniz. Bu hesaplarda bildirimler e-postayla değil, panelde görünür.
+            </p>
+            <form action={nicknameAuth} className="mt-5 space-y-3">
+              <input type="hidden" name="ekle" value={typeof sp.ekle === "string" ? sp.ekle : ""} />
+              <label htmlFor="kullanici" className="block text-sm font-medium">
+                Kullanıcı adı
+              </label>
+              <input
+                id="kullanici"
+                name="kullanici"
+                required
+                minLength={NICK_MIN}
+                maxLength={NICK_MAX}
+                autoComplete="username"
+                autoCapitalize="none"
+                className="w-full h-12 rounded-xl border border-line bg-surface px-4 focus:border-ink focus:outline-none"
+              />
+              <label htmlFor="sifre" className="block text-sm font-medium">
+                Şifre <span className="text-muted font-normal">(en az {PASSWORD_MIN} karakter)</span>
+              </label>
+              <input
+                id="sifre"
+                name="sifre"
+                type="password"
+                required
+                minLength={PASSWORD_MIN}
+                autoComplete="current-password"
+                className="w-full h-12 rounded-xl border border-line bg-surface px-4 focus:border-ink focus:outline-none"
+              />
+              <label className="flex items-start gap-2 text-sm text-ink-2">
+                <input type="checkbox" name="onay" value="evet" className="mt-1" />
+                <span>
+                  <span className="font-medium text-ink">Yeni hesap açıyorsam:</span> Bu site bir ders projesidir. Yalnızca kullanıcı adım, şifremin
+                  şifrelenmiş hâli ve takip ettiğim ürünler, giriş ve bildirim amacıyla Almanya&apos;daki (Frankfurt) sunucularda saklanır; e-posta
+                  ya da başka bir kişisel bilgi istenmez. Proje bitince hesaplar silinir. Okudum, onaylıyorum.
+                </span>
+              </label>
+              {nickError ? (
+                <p role="alert" className="text-sm text-fake">
+                  {nickError}
+                </p>
+              ) : null}
+              <div className="grid grid-cols-2 gap-3">
+                <button name="mod" value="giris" className="h-12 rounded-xl bg-ink text-white font-semibold hover:bg-ink-2">
+                  Giriş yap
+                </button>
+                <button name="mod" value="kayit" className="h-12 rounded-xl border border-ink font-semibold hover:bg-surface">
+                  Hesap aç
+                </button>
+              </div>
+            </form>
+          </section>
         </>
       )}
     </div>
