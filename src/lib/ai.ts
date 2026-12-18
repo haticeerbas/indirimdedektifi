@@ -34,9 +34,18 @@ async function generate(system: string, prompt: string, temperature = 0.4): Prom
     const res = await c.models.generateContent({
       model: env.geminiModel,
       contents: prompt,
-      config: { systemInstruction: system, temperature, maxOutputTokens: 1200 },
+      config: {
+        systemInstruction: system,
+        temperature,
+        maxOutputTokens: 1200,
+        // 2.5 modelleri varsayılan olarak "düşünür" ve bu jetonlar çıktı sınırından düşer;
+        // kısa metin işlerinde düşünmeyi kapatmazsak yanıt boş gelip şablona düşülebiliyor.
+        thinkingConfig: { thinkingBudget: 0 },
+      },
     });
-    return res.text?.trim() || null;
+    const text = res.text?.trim();
+    if (!text) console.error("[ai] Gemini boş yanıt döndü:", res.candidates?.[0]?.finishReason);
+    return text || null;
   } catch (err) {
     console.error("[ai] Gemini hatası:", err);
     return null;
