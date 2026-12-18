@@ -220,7 +220,7 @@ async function AiNote({ product, a, f }: { product: Product; a: DiscountAnalysis
       <p className="text-xs text-muted mt-2">
         {note.byAi
           ? "Bu not, yukarıdaki sayısal analiz Gemini'ye verilerek yazıldı. Kararı yapay zekâ değil, test edilmiş algoritma verir."
-          : "Yapay zekâ anahtarı tanımlı olmadığı için şablon metin gösteriliyor."}
+          : "Yapay zekâ şu anda yanıt vermediği için aynı verilerle hazırlanan şablon metin gösteriliyor."}
       </p>
     </div>
   );
