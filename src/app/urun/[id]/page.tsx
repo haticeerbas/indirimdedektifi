@@ -212,7 +212,7 @@ function ForecastCard({ f }: { f: Forecast }) {
 }
 
 async function AiNote({ product, a, f }: { product: Product; a: DiscountAnalysis; f: Forecast }) {
-  const key = `v2:${a.verdict}:${a.price}:${a.referencePrice}:${f.action}`;
+  const key = `v3:${a.verdict}:${a.price}:${a.referencePrice}:${f.action}`;
   const note = await cached(product.id, "explain", key, () => explainAnalysis(product, a, f));
   return (
     <div className="border-l-4 border-tag pl-5">

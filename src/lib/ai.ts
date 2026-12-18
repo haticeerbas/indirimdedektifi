@@ -58,20 +58,23 @@ Kurallar:
 - Yasal süre 10 gündür (1 Ağustos 2026'dan beri). "30 gün" ifadesini asla kullanma.
 - Türkçe, sade ve kısa yaz. Markdown başlığı kullanma.`;
 
+const trDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("tr-TR") : null);
+const tl = (n: number | null | undefined) => (n == null ? null : formatTL(n));
+
 function facts(product: Product, a: DiscountAnalysis, f?: Forecast) {
   return JSON.stringify(
     {
       urun: product.title,
       magaza: STORE_LABELS[product.store],
       karar: VERDICT_LABELS[a.verdict],
-      guncel_fiyat: a.price,
-      ustu_cizili_fiyat: a.listPrice,
+      guncel_fiyat: tl(a.price),
+      ustu_cizili_fiyat: tl(a.listPrice),
       iddia_edilen_indirim: a.claimedPct === null ? null : Math.round(a.claimedPct * 100) + "%",
-      yasal_referans_fiyat_indirimden_once_son10gun_en_dusuk: a.referencePrice,
-      referans_tarihi: a.referenceAt?.slice(0, 10) ?? null,
+      yasal_referans_fiyat_indirimden_once_son10gun_en_dusuk: tl(a.referencePrice),
+      referans_tarihi: trDate(a.referenceAt),
       gercek_indirim: a.realPct === null ? null : Math.round(a.realPct * 100) + "%",
-      indirim_baslangici: a.discountStartedAt?.slice(0, 10) ?? null,
-      once_zam_yapildi: a.priceHike ? { eski: a.priceHike.fromPrice, zamli: a.priceHike.toPrice } : null,
+      indirim_baslangici: trDate(a.discountStartedAt),
+      once_zam_yapildi: a.priceHike ? { eski: tl(a.priceHike.fromPrice), zamli: tl(a.priceHike.toPrice) } : null,
       ustu_cizili_fiyat_hic_uygulanmadi: a.listPriceNeverCharged,
       veri_gun_sayisi: a.coverageDays,
       tahmin: f
@@ -107,7 +110,8 @@ export async function complaintDraft(product: Product, a: DiscountAnalysis): Pro
   const out = await generate(
     SYSTEM_BASE,
     `Aşağıdaki veriye dayanarak, tüketicinin T.C. Ticaret Bakanlığı'na iletebileceği resmi ve kısa bir şikâyet
-dilekçesi taslağı yaz. Dilekçede: ürün ve bağlantı, ilan edilen indirim, kayıtlı fiyat geçmişine göre indirimden önceki son 10 günün
+dilekçesi taslağı yaz. Hitap tam olarak şu iki satır olsun: "T.C. TİCARET BAKANLIĞI" ve
+"Tüketicinin Korunması ve Piyasa Gözetimi Genel Müdürlüğü'ne". Fiyat ve tarihleri veride yazıldığı biçimde kullan. Dilekçede: ürün ve bağlantı, ilan edilen indirim, kayıtlı fiyat geçmişine göre indirimden önceki son 10 günün
 en düşük fiyatı ve tarihi, Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği'nin 14/3 maddesindeki (1 Ağustos 2026'da
 yürürlüğe giren değişiklik) "indirimden önceki fiyat, indirimin başlangıç tarihinden önceki son 10 gün içinde uygulanan
 en düşük fiyattır" kuralına atıf ve incelenme talebi olsun.
