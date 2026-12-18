@@ -95,6 +95,7 @@ describe("şikâyet dilekçesi", () => {
     vi.doMock("@/lib/repo", () => ({ repo: { getProduct: async () => ({ product, snapshots }) } }));
     vi.doMock("@/lib/ai-cache", () => ({
       cached: (_id: string, _kind: string, _key: string, produce: () => Promise<unknown>) => produce(),
+      cachedOrTemplate: (_id: string, _kind: string, _key: string, produce: () => Promise<unknown>) => produce(),
     }));
     const { POST } = await import("@/app/api/products/[id]/complaint/route");
     const res = await POST(new Request("http://localhost/api/products/p1/complaint", { method: "POST" }), {
