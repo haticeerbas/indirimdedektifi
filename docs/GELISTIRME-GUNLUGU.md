@@ -6,7 +6,7 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 | Amaç | Araç |
 |---|---|
 | Kod üretimi, mimari, test yazımı | Claude (Anthropic), ajan tabanlı kodlama oturumu |
-| Ürün içindeki yapay zekâ | Google Gemini (`gemini-2.5-flash`): açıklama, dilekçe, ürün eşleştirme |
+| Ürün içindeki yapay zekâ | Google Gemini (`gemini-3.5-flash`; 16 Ekim 2026’da kapatılan `gemini-2.5-flash`ın yerine): açıklama, dilekçe, ürün eşleştirme |
 
 **Neden Gemini?** Ücretsiz katmanı öğrenci bütçesine uygun, Türkçe çıktısı iyi ve kısa metin işleri için hızlı. Model adı `GEMINI_MODEL` değişkeniyle değiştirilebilir.
 
@@ -66,6 +66,7 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 | n11'den kaldırılan ürün için ne hata ne uyarı vardı: kaldırılma ve stok bildirimleri yalnızca sunucunun okuduğu Trendyol'da çalışıyordu (14 Aralık, kullanıcı testi) | Eklenti mağazalarında 3 gündür fiyat gelmezse ürün sayfasında, panelde ve bir kez e-postayla uyarı; eklenti fiyatı kaldırılmış tükenen üründe stok bilgisini gönderiyor (PR #14, eklenti 1.2.0) |
 | Hoca ve arkadaşlar siteyi deneyemiyordu: giriş e-postası yalnızca ekibe gidiyordu (16 Aralık, hocanın geri bildirimi) | E-posta istemeyen kullanıcı adı + şifre girişi, şifre değiştirme, KVKK uyarısı ve kişisel bilgiye benzeyen adların reddi, giriş sayfası düzeni, "Panelde bildir" metinleri, "Hesabımı sil" (PR #15–#19, #21, #22) |
 | Ürün adlarının sonunda "– Fiyatı" gibi mağaza ekleri görünüyordu (16 Aralık, kullanıcı testi) | Ortak `cleanProductTitle`; mevcut ürünler de gösterilirken temizleniyor (PR #20) |
+| İlk sahte indirim yakalandığında (18 Aralık) not ve dilekçe hep şablondan geldi; sayfa "anahtar tanımlı değil" diyordu ama anahtar tanımlıydı. YZ önce sebebi "düşünme jetonları" sandı (PR #29, kayıtlara bakmadan yapılmış bir tahmin). Asıl sebep: `gemini-2.5-flash` 16 Ekim 2026’da kapatılmıştı | Google’ın resmî kullanımdan kaldırma listesi kontrol edildi; model `gemini-3.5-flash` yapıldı, şablon notunun metni doğru sebebi söyleyecek şekilde düzeltildi (PR #29, #30) |
 
 ## Çözülemeyen kısıtlar (sunumda dürüstçe anlatılacak)
 - Fiyat yalnızca kontrol anlarında görülür; birkaç saatlik değişiklikler kaçabilir.
