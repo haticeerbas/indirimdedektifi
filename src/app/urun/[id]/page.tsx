@@ -6,8 +6,8 @@ import { ComplaintButton } from "@/components/complaint-button";
 import { PriceChart, type ChartPoint } from "@/components/price-chart";
 import { ProductThumb, VerdictTag } from "@/components/verdict";
 import { WatchSettings } from "@/components/watch-settings";
-import { explainAnalysis } from "@/lib/ai";
-import { cached } from "@/lib/ai-cache";
+import { explainAnalysis, explainTemplate } from "@/lib/ai";
+import { cachedOrTemplate } from "@/lib/ai-cache";
 import { analyzeDiscount, DAY, LEGAL_WINDOW_DAYS, type DiscountAnalysis } from "@/lib/detector";
 import { forecast, type Forecast } from "@/lib/forecast";
 import { formatPct, formatTL } from "@/lib/price";
@@ -17,6 +17,8 @@ import { staleDays, staleNotice } from "@/lib/stale";
 import { STORE_LABELS, type Product } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+// Arka planda süren yapay zekâ üretimi için (bkz. cachedOrTemplate).
+export const maxDuration = 120;
 
 export async function generateMetadata({ params }: PageProps<"/urun/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -213,14 +215,16 @@ function ForecastCard({ f }: { f: Forecast }) {
 
 async function AiNote({ product, a, f }: { product: Product; a: DiscountAnalysis; f: Forecast }) {
   const key = `v5:${a.verdict}:${a.price}:${a.referencePrice}:${f.action}`;
-  const note = await cached(product.id, "explain", key, () => explainAnalysis(product, a, f));
+  const note = await cachedOrTemplate(product.id, "explain", key, () => explainAnalysis(product, a, f), () => explainTemplate(a, f));
   return (
     <div className="border-l-4 border-tag pl-5">
       <p className="text-lg leading-relaxed max-w-[68ch] whitespace-pre-line">{note.text}</p>
       <p className="text-xs text-muted mt-2">
         {note.byAi
           ? "Bu not, yukarıdaki sayısal analiz Gemini'ye verilerek yazıldı. Kararı yapay zekâ değil, test edilmiş algoritma verir."
-          : "Yapay zekâ şu anda yanıt vermediği için aynı verilerle hazırlanan şablon metin gösteriliyor."}
+          : note.pending
+            ? "Yapay zekâ notu hazırlanıyor; şimdilik aynı verilerle hazırlanan şablon metin gösteriliyor. Sayfayı biraz sonra yenileyin."
+            : "Yapay zekâ şu anda yanıt vermediği için aynı verilerle hazırlanan şablon metin gösteriliyor."}
       </p>
     </div>
   );

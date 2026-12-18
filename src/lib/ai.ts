@@ -107,9 +107,14 @@ sonra bunun nedenini, en sonda da "tahmin.oneri" alanındaki öneriyi değiştir
 Veri:\n${facts(product, a, f)}`,
   );
   if (out) return { text: out, byAi: true };
+  return { text: explainTemplate(a, f), byAi: false };
+}
+
+/** Gemini yokken ya da geç kalınca gösterilen not. */
+export function explainTemplate(a: DiscountAnalysis, f: Forecast): string {
   const advice =
     f.action === "al" ? "Fiyat geçmişine göre şu an iyi bir alım zamanı." : f.action === "bekle" ? "Fiyat geçmişine göre beklemek daha mantıklı görünüyor." : "Net bir alım sinyali yok.";
-  return { text: `${a.summary} ${advice}`, byAi: false };
+  return `${a.summary} ${advice}`;
 }
 
 /** Ticaret Bakanlığı'na iletilebilecek şikâyet dilekçesi taslağı. */

@@ -1,7 +1,10 @@
-import { complaintDraft } from "@/lib/ai";
-import { cached } from "@/lib/ai-cache";
+import { complaintDraft, complaintTemplate } from "@/lib/ai";
+import { cachedOrTemplate } from "@/lib/ai-cache";
 import { analyzeDiscount } from "@/lib/detector";
 import { repo } from "@/lib/repo";
+
+// Arka planda süren yapay zekâ üretimi için (bkz. cachedOrTemplate).
+export const maxDuration = 120;
 
 /** Yanıltıcı indirim için şikâyet dilekçesi taslağı üretir. */
 export async function POST(_req: Request, ctx: RouteContext<"/api/products/[id]/complaint">) {
@@ -13,6 +16,6 @@ export async function POST(_req: Request, ctx: RouteContext<"/api/products/[id]/
     return Response.json({ error: "Bu ürün için yanıltıcı indirim tespit edilmedi." }, { status: 400 });
   }
   const key = `v5:${a.verdict}:${a.price}:${a.listPrice}:${a.referencePrice}`;
-  const out = await cached(id, "complaint", key, () => complaintDraft(detail.product, a));
+  const out = await cachedOrTemplate(id, "complaint", key, () => complaintDraft(detail.product, a), () => complaintTemplate(detail.product, a), 20000);
   return Response.json(out);
 }
