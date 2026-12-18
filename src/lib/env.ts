@@ -15,7 +15,7 @@ export const env = {
   supabaseAnonKey: clean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
   supabaseServiceKey: clean(process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY),
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
-  geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash",
+  geminiModel: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   resendApiKey: process.env.RESEND_API_KEY ?? "",
   alertFrom: process.env.ALERT_FROM_EMAIL ?? "İndirim Dedektifi <onboarding@resend.dev>",
   cronSecret: process.env.CRON_SECRET ?? "",
