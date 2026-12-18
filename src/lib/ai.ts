@@ -55,6 +55,7 @@ Kurallar:
 - Yalnızca sana verilen sayısal verileri kullan; asla fiyat, tarih veya oran uydurma.
 - Mağazayı suçlayan kesin ifadeler kullanma ("dolandırıcı", "hile yaptı" gibi). Bunun yerine
   "ilan edilen indirim kayıtlı fiyat geçmişimizle uyuşmuyor" gibi ölçülü ifadeler kullan.
+- Yasal süre 10 gündür (1 Ağustos 2026'dan beri). "30 gün" ifadesini asla kullanma.
 - Türkçe, sade ve kısa yaz. Markdown başlığı kullanma.`;
 
 function facts(product: Product, a: DiscountAnalysis, f?: Forecast) {
@@ -66,14 +67,20 @@ function facts(product: Product, a: DiscountAnalysis, f?: Forecast) {
       guncel_fiyat: a.price,
       ustu_cizili_fiyat: a.listPrice,
       iddia_edilen_indirim: a.claimedPct === null ? null : Math.round(a.claimedPct * 100) + "%",
-      yasal_referans_fiyat_son30gun_en_dusuk: a.referencePrice,
+      yasal_referans_fiyat_indirimden_once_son10gun_en_dusuk: a.referencePrice,
       referans_tarihi: a.referenceAt?.slice(0, 10) ?? null,
       gercek_indirim: a.realPct === null ? null : Math.round(a.realPct * 100) + "%",
       indirim_baslangici: a.discountStartedAt?.slice(0, 10) ?? null,
       once_zam_yapildi: a.priceHike ? { eski: a.priceHike.fromPrice, zamli: a.priceHike.toPrice } : null,
       ustu_cizili_fiyat_hic_uygulanmadi: a.listPriceNeverCharged,
       veri_gun_sayisi: a.coverageDays,
-      tahmin: f ? { oneri: f.action, guven: f.confidence, gerekceler: f.reasons } : undefined,
+      tahmin: f
+        ? {
+            oneri: f.action === "al" ? "şimdi almak mantıklı" : f.action === "bekle" ? "beklemek daha iyi" : "net bir sinyal yok",
+            guven_yuzde: Math.round(f.confidence * 100),
+            gerekceler: f.reasons,
+          }
+        : undefined,
     },
     null,
     1,
@@ -85,7 +92,8 @@ export async function explainAnalysis(product: Product, a: DiscountAnalysis, f: 
   const out = await generate(
     SYSTEM_BASE,
     `Aşağıdaki analiz verisini bir tüketiciye 3-4 cümleyle açıkla. Önce indirimin gerçek olup olmadığını,
-sonra bunun nedenini, en sonda da "şimdi almalı mı, beklemeli mi" önerisini gerekçesiyle söyle.
+sonra bunun nedenini, en sonda da "tahmin.oneri" alanındaki öneriyi değiştirmeden, gerekçeleriyle söyle.
+Öneri "net bir sinyal yok" ise almayı ya da beklemeyi tavsiye etme; bunu açıkça söyle.
 Veri:\n${facts(product, a, f)}`,
   );
   if (out) return { text: out, byAi: true };
