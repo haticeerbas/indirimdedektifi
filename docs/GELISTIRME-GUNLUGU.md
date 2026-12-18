@@ -23,7 +23,7 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 9. **Kendi sunucumuzda yazı tipi.** Google Fonts'a istek atmak yerine yazı tipleri npm paketinden sunuluyor (gizlilik ve derleme güvenilirliği).
 
 ## Çıktıların nasıl test edildiği
-- **Birim testleri (Vitest):** `npm test`. Toplam 54 test:
+- **Birim testleri (Vitest):** `npm test`. Toplam 98 test (10 dosya):
   - Türkçe fiyat biçimleri (`1.299,99 TL`, `₺849`, `1.299`)
   - Bağlantı normalleştirme (takip parametreleri, ASIN)
   - Trendyol ve Amazon okuyucuları (örnek HTML dosyalarıyla, yedek kaynaklara düşme dahil)
@@ -32,6 +32,9 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
   - Bildirim kuralları (tekrar gönderim engeli, %3 eşiği)
   - Topluluk verisi doğrulaması (tekrar engeli, aşırı sapma reddi, güvensiz görsel adresi)
   - Eklentinin Hepsiburada, n11 ve Amazon sayfalarından fiyat okuması (jsdom ile)
+  - Kısa bağlantılar (ty.gl, Adjust yönlendirmesi) ve Hepsiburada `-pm-` adresleri
+  - Kullanıcı adı üretimi ve kişisel bilgiye benzeyen adların reddi, eski veri uyarısı, ürün adı temizleme
+  - Şikâyet dilekçesi (şablon, Gemini yokken ve hata verdiğinde yedek, sahte/gerçek indirimde uç nokta yanıtı)
 - **CI:** Her `push`ta GitHub Actions testleri ve derlemeyi çalıştırır (`.github/workflows/ci.yml`).
 - **Görsel kontrol:** Sayfalar masaüstü (1360 px) ve mobil (390 px) genişlikte ekran görüntüsüyle incelendi. Bu sırada mobil menünün taşması ve bağlantı renklerinin CSS katman önceliği yüzünden ezilmesi yakalanıp düzeltildi.
 - **Grafik renkleri:** Renk körlüğü ayrımı ve kontrast bir doğrulama betiğiyle ölçüldü. Kararlar hiçbir yerde yalnızca renkle gösterilmiyor; her zaman simge ve yazı da var.
@@ -68,6 +71,7 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 | Ürün adlarının sonunda "– Fiyatı" gibi mağaza ekleri görünüyordu (16 Aralık, kullanıcı testi) | Ortak `cleanProductTitle`; mevcut ürünler de gösterilirken temizleniyor (PR #20) |
 | İlk sahte indirim yakalandığında (18 Aralık) not ve dilekçe hep şablondan geldi; sayfa "anahtar tanımlı değil" diyordu ama anahtar tanımlıydı. YZ önce sebebi "düşünme jetonları" sandı (PR #29, kayıtlara bakmadan yapılmış bir tahmin). Asıl sebep: `gemini-2.5-flash` 16 Ekim 2026’da kapatılmıştı | Google’ın resmî kullanımdan kaldırma listesi kontrol edildi; model `gemini-3.5-flash` yapıldı, şablon notunun metni doğru sebebi söyleyecek şekilde düzeltildi (PR #29, #30) |
 | Gemini çalışınca notta "son 30 gün" yazdı ve algoritma "net sinyal yok" derken "beklemenizi öneririz" dedi (18 Aralık). Sebep bizim kodumuz: 10 gün değişikliğinde Gemini’ye giden veri alanının adı `son30gun` olarak kalmıştı; öneri de serbest bırakılmıştı | Alan adı düzeltildi, sistem talimatına 10 gün kuralı yazıldı, öneri algoritmanın tahminine bağlandı, eski notlar yenilensin diye önbellek anahtarı değişti (PR #31) |
+| Son incelemede (18 Aralık) bulunanlar: örnek etiket "Sahte, gerçek %3" algoritmayla çelişiyordu (%3 şişirilmiş sayılır); fiyat tablosu fiyatları yuvarlıyordu; Gemini dilekçesinde "7%", İngilizce tarih biçimi, yanlış ekler ve Markdown yıldızları vardı; sunucu saatleri UTC ile 3 saat geride görünüyordu; sunum ve raporda test sayısı 90 yazıyordu, gerçekte 98 | Örnek %0 yapıldı (PR #32); fiyatlar her yerde ₺1.699,95 biçiminde (PR #33); Gemini’ye Türkçe biçimli veri, sabit hitap ve düz metin kuralı, çıktıdan Markdown temizleme (PR #32–#34); tarih ve saatler Europe/Istanbul (PR #34); sayılar CI çıktısından düzeltildi |
 
 ## Çözülemeyen kısıtlar (sunumda dürüstçe anlatılacak)
 - Fiyat yalnızca kontrol anlarında görülür; birkaç saatlik değişiklikler kaçabilir.
