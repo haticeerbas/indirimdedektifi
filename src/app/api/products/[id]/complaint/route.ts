@@ -12,7 +12,7 @@ export async function POST(_req: Request, ctx: RouteContext<"/api/products/[id]/
   if (a.verdict !== "fake" && a.verdict !== "inflated") {
     return Response.json({ error: "Bu ürün için yanıltıcı indirim tespit edilmedi." }, { status: 400 });
   }
-  const key = `v3:${a.verdict}:${a.price}:${a.listPrice}:${a.referencePrice}`;
+  const key = `v4:${a.verdict}:${a.price}:${a.listPrice}:${a.referencePrice}`;
   const out = await cached(id, "complaint", key, () => complaintDraft(detail.product, a));
   return Response.json(out);
 }

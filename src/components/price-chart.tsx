@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatTL } from "@/lib/price";
 import {
   CartesianGrid,
   Line,
@@ -23,7 +24,8 @@ const PRICE = "#2f5bd3";
 const LIST = "#a0499b";
 const REF = "#8a6400";
 
-const tl = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 0 }) + " TL";
+// Tablo, ipucu ve referans etiketi sitenin geri kalanıyla aynı biçimi kullanır (₺1.699,95).
+const tl = (n: number) => formatTL(n);
 const day = (t: number) => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
 
 /**
