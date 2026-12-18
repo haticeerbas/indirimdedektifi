@@ -6,7 +6,7 @@ Bu belge, sunumdaki **"Yapay zekâ geliştirme metodolojisi ve teknik yönlendir
 | Amaç | Araç |
 |---|---|
 | Kod üretimi, mimari, test yazımı | Claude (Anthropic), ajan tabanlı kodlama oturumu |
-| Ürün içindeki yapay zekâ | Google Gemini (`gemini-3.5-flash`; 16 Ekim 2026’da kapatılan `gemini-2.5-flash`ın yerine): açıklama, dilekçe, ürün eşleştirme |
+| Ürün içindeki yapay zekâ | Google Gemini (`gemini-3.5-flash-lite`; 16 Ekim 2026’da kapatılan `gemini-2.5-flash`ın yerine önce `gemini-3.5-flash` denendi, yavaş ve kotası dar olduğu için Flash-Lite’a geçildi): açıklama, dilekçe, ürün eşleştirme |
 
 **Neden Gemini?** Ücretsiz katmanı öğrenci bütçesine uygun, Türkçe çıktısı iyi ve kısa metin işleri için hızlı. Model adı `GEMINI_MODEL` değişkeniyle değiştirilebilir.
 

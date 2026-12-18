@@ -27,9 +27,15 @@ function ai(): GoogleGenAI | null {
 
 export const aiEnabled = () => Boolean(env.geminiApiKey);
 
+// Kota dolunca (HTTP 429) bir süre Gemini'ye hiç sorulmaz: kota boşa harcanmaz, sayfalar
+// şablonla hemen açılır. Süre, sunucu örneği başına tutulur.
+const COOLDOWN_MS = 10 * 60 * 1000;
+let pausedUntil = 0;
+
 async function generate(system: string, prompt: string, temperature = 0.4): Promise<string | null> {
   const c = ai();
   if (!c) return null;
+  if (Date.now() < pausedUntil) return null;
   try {
     const res = await c.models.generateContent({
       model: env.geminiModel,
@@ -50,6 +56,12 @@ async function generate(system: string, prompt: string, temperature = 0.4): Prom
     if (!text) console.error("[ai] Gemini boş yanıt döndü:", res.candidates?.[0]?.finishReason);
     return text || null;
   } catch (err) {
+    const status = (err as { status?: number })?.status;
+    if (status === 429 || /RESOURCE_EXHAUSTED|"code":\s*429/.test(String((err as Error)?.message ?? err))) {
+      pausedUntil = Date.now() + COOLDOWN_MS;
+      console.warn("[ai] Gemini kotası doldu; 10 dakika şablon metin kullanılacak.");
+      return null;
+    }
     console.error("[ai] Gemini hatası:", err);
     return null;
   }
