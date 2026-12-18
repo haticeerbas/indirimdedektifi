@@ -56,6 +56,14 @@ export function PriceChart({
   const min = Math.min(...values);
   const max = Math.max(...values);
   const pad = (max - min) * 0.12 || max * 0.1;
+  // Eksen çizgileri yuvarlak tutarlara denk gelsin (ör. 370.000, 380.000), 393.018 gibi değerlere değil.
+  const rawStep = (max - min + 2 * pad) / 4;
+  const mag = 10 ** Math.floor(Math.log10(rawStep || 1));
+  const step = ([1, 2, 2.5, 5, 10].find((m) => m * mag >= rawStep) ?? 10) * mag;
+  const lo = Math.max(0, Math.floor((min - pad) / step) * step);
+  const hi = Math.ceil((max + pad) / step) * step;
+  const yTicks: number[] = [];
+  for (let v = lo; v <= hi + step / 2; v += step) yTicks.push(Math.round(v * 100) / 100);
 
   return (
     <figure>
@@ -109,7 +117,8 @@ export function PriceChart({
               minTickGap={40}
             />
             <YAxis
-              domain={[Math.max(0, min - pad), max + pad]}
+              domain={[lo, hi]}
+              ticks={yTicks}
               tickFormatter={(v: number) => v.toLocaleString("tr-TR", { maximumFractionDigits: 0 })}
               tick={{ fill: "#5b6478", fontSize: 12 }}
               axisLine={false}
