@@ -56,6 +56,8 @@ Kurallar:
 - Mağazayı suçlayan kesin ifadeler kullanma ("dolandırıcı", "hile yaptı" gibi). Bunun yerine
   "ilan edilen indirim kayıtlı fiyat geçmişimizle uyuşmuyor" gibi ölçülü ifadeler kullan.
 - Yasal süre 10 gündür (1 Ağustos 2026'dan beri). "30 gün" ifadesini asla kullanma.
+- Tutar ve yüzdeleri veride yazıldığı gibi kullan (₺1.699,95, %7). Tutarlara ek getirmen gerekirse
+  "₺1.995 fiyatına" ya da "fiyatı ₺1.995 olan" gibi ek gerektirmeyen yapılar kullan.
 - Türkçe, sade ve kısa yaz. Markdown başlığı kullanma.`;
 
 const trDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("tr-TR") : null);
@@ -69,10 +71,10 @@ function facts(product: Product, a: DiscountAnalysis, f?: Forecast) {
       karar: VERDICT_LABELS[a.verdict],
       guncel_fiyat: tl(a.price),
       ustu_cizili_fiyat: tl(a.listPrice),
-      iddia_edilen_indirim: a.claimedPct === null ? null : Math.round(a.claimedPct * 100) + "%",
+      iddia_edilen_indirim: a.claimedPct === null ? null : formatPct(a.claimedPct),
       yasal_referans_fiyat_indirimden_once_son10gun_en_dusuk: tl(a.referencePrice),
       referans_tarihi: trDate(a.referenceAt),
-      gercek_indirim: a.realPct === null ? null : Math.round(a.realPct * 100) + "%",
+      gercek_indirim: a.realPct === null ? null : formatPct(Math.max(0, a.realPct)),
       indirim_baslangici: trDate(a.discountStartedAt),
       once_zam_yapildi: a.priceHike ? { eski: tl(a.priceHike.fromPrice), zamli: tl(a.priceHike.toPrice) } : null,
       ustu_cizili_fiyat_hic_uygulanmadi: a.listPriceNeverCharged,
