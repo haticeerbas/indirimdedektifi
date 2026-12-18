@@ -1,4 +1,5 @@
 import { DAY } from "./detector";
+import { formatTL } from "./price";
 import type { PriceSnapshot, Store, Verdict } from "./types";
 
 /**
@@ -123,7 +124,7 @@ export function forecast(
     reasons.push("Fiyat, kayıtlı geçmişin en ucuz bölgesinde.");
   } else if (percentile >= 0.6) {
     score -= 2;
-    reasons.push(`Fiyat, kayıtlı geçmişin pahalı tarafında (en düşük ${Math.round(min90)} TL görüldü).`);
+    reasons.push(`Fiyat, kayıtlı geçmişin pahalı tarafında (en düşük ${formatTL(min90)} görüldü).`);
   } else if (current < median90) {
     score += 1;
     reasons.push("Fiyat, geçmiş ortalamanın (medyan) altında.");
