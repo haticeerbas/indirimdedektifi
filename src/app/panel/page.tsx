@@ -142,7 +142,7 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
                   </Link>
                   <p className="text-sm text-ink-2 mt-1 line-clamp-3">{al.message}</p>
                   <p className="text-xs text-muted mt-1">
-                    {new Date(al.createdAt).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}
+                    {new Date(al.createdAt).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" })}
                     {!isNicknameEmail(user.email) && al.emailStatus && EMAIL_LABEL[al.emailStatus] ? ` · ${EMAIL_LABEL[al.emailStatus]}` : null}
                   </p>
                 </li>

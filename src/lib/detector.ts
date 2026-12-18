@@ -141,7 +141,7 @@ export function analyzeDiscount(snapshots: PriceSnapshot[]): DiscountAnalysis {
 const pct = (x: number) => `%${Math.round(x * 100)}`;
 const tl = (x: number) =>
   `${x.toLocaleString("tr-TR", Number.isInteger(x) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
-const date = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+const date = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" });
 
 export function summarize(a: Omit<DiscountAnalysis, "summary">): string {
   switch (a.verdict) {

@@ -26,7 +26,7 @@ const REF = "#8a6400";
 
 // Tablo, ipucu ve referans etiketi sitenin geri kalanıyla aynı biçimi kullanır (₺1.699,95).
 const tl = (n: number) => formatTL(n);
-const day = (t: number) => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+const day = (t: number) => new Date(t).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "short" });
 
 /**
  * Fiyat geçmişi grafiği.
@@ -146,7 +146,7 @@ export function PriceChart({
             <tbody>
               {[...data].reverse().map((p) => (
                 <tr key={p.t} className="border-t border-line-soft">
-                  <td className="px-3 py-1">{new Date(p.t).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })}</td>
+                  <td className="px-3 py-1">{new Date(p.t).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" })}</td>
                   <td className="px-3 py-1 text-ink">{tl(p.price)}</td>
                   <td className="px-3 py-1">{p.list ? tl(p.list) : "—"}</td>
                 </tr>
@@ -166,7 +166,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Tooltip
   const p = payload[0].payload as ChartPoint;
   return (
     <div className="rounded-lg border border-line bg-surface px-3 py-2 shadow-md text-sm num">
-      <p className="text-muted">{new Date(p.t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</p>
+      <p className="text-muted">{new Date(p.t).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" })}</p>
       <p className="font-semibold">{tl(p.price)}</p>
       {p.list ? <p className="text-ink-2">Üstü çizili: {tl(p.list)}</p> : null}
     </div>
