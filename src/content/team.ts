@@ -17,7 +17,7 @@ export const TEAM: Member[] = [
     responsibilities: [
       "Trendyol ve Amazon fiyat okuyucuları",
       "Sahte indirim algoritması ve testleri",
-      "Zamanlanmış toplayıcı (GitHub Actions) ve veritabanı",
+      "Zamanlanmış toplayıcı (cron-job.org, Vercel Cron, GitHub Actions) ve veritabanı",
     ],
   },
   {

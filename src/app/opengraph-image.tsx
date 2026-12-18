@@ -22,7 +22,7 @@ export default async function Image() {
             <div style={{ position: "absolute", left: 22, right: 22, top: 50, height: 10, borderRadius: 5, background: OG.fake }} />
           </div>
           <div style={{ display: "flex", border: `5px solid ${OG.tag}`, borderRadius: 14, padding: "10px 24px", fontFamily: F.display, fontSize: 56, color: OG.tag, transform: "rotate(-6deg)" }}>
-            Gerçek: %3
+            Gerçek: %0
           </div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: F.body, fontSize: 26, color: "#C9D2E3" }}>

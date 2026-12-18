@@ -28,7 +28,7 @@ export default async function Home() {
           </div>
         </div>
         <figure className="flex flex-col items-center lg:items-end pb-8">
-          <VerdictTag verdict="fake" claimedPct={0.5} realPct={0.03} listPrice={3999} price={1999} animate />
+          <VerdictTag verdict="fake" claimedPct={0.5} realPct={0} listPrice={3999} price={1999} animate />
           <figcaption className="mt-3 text-sm text-muted">Örnek etiket: bir ürün yanıltıcı çıktığında böyle görünür.</figcaption>
         </figure>
       </section>
