@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/urun/[id]">): Pro
   return { title: d?.product.title ?? "Ürün bulunamadı" };
 }
 
-const longDate = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+const longDate = (iso: string) => new Date(iso).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long", year: "numeric" });
 
 export default async function ProductPage({ params }: PageProps<"/urun/[id]">) {
   const { id } = await params;
@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: PageProps<"/urun/[id]">) {
           <p className="text-muted mt-2 text-sm flex flex-wrap gap-x-4 gap-y-1">
             <span>{STORE_LABELS[product.store]}</span>
             {product.brand ? <span>{product.brand}</span> : null}
-            <span>Son kontrol: {new Date(product.lastCheckedAt).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })}</span>
+            <span>Son kontrol: {new Date(product.lastCheckedAt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "medium", timeStyle: "short" })}</span>
             {!product.inStock ? <span className="text-fake font-medium">Stokta yok</span> : null}
           </p>
         </div>

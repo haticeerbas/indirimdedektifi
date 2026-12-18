@@ -60,7 +60,7 @@ Kurallar:
   "₺1.995 fiyatına" ya da "fiyatı ₺1.995 olan" gibi ek gerektirmeyen yapılar kullan.
 - Türkçe, sade ve kısa yaz. Markdown başlığı kullanma.`;
 
-const trDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("tr-TR") : null);
+const trDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }) : null);
 const tl = (n: number | null | undefined) => (n == null ? null : formatTL(n));
 
 function facts(product: Product, a: DiscountAnalysis, f?: Forecast) {
@@ -127,7 +127,7 @@ Veri:\n${facts(product, a)}`,
 }
 
 export function complaintTemplate(product: Product, a: DiscountAnalysis): string {
-  const today = new Date().toLocaleDateString("tr-TR");
+  const today = new Date().toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" });
   return `T.C. TİCARET BAKANLIĞI
 Tüketicinin Korunması ve Piyasa Gözetimi Genel Müdürlüğü'ne
 
@@ -135,7 +135,7 @@ Konu: İndirimli satış reklamında yanıltıcı indirim oranı hakkında
 
 ${STORE_LABELS[product.store]} üzerinde satılan "${product.title}" ürünü (${product.url}) için ${formatPct(a.claimedPct)} indirim ilan edilmekte ve üstü çizili fiyat ${formatTL(a.listPrice)} olarak gösterilmektedir.
 
-Tuttuğum fiyat kayıtlarına göre aynı ürün, indirimin başladığı ${a.discountStartedAt ? new Date(a.discountStartedAt).toLocaleDateString("tr-TR") : "—"} tarihinden önceki son 10 gün içinde ${a.referenceAt ? new Date(a.referenceAt).toLocaleDateString("tr-TR") : "—"} tarihinde ${formatTL(a.referencePrice)} fiyatla satılmıştır. Güncel fiyat ${formatTL(a.price)} olup bu referansa göre gerçek indirim oranı ${formatPct(Math.max(0, a.realPct ?? 0))} düzeyindedir.
+Tuttuğum fiyat kayıtlarına göre aynı ürün, indirimin başladığı ${a.discountStartedAt ? new Date(a.discountStartedAt).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }) : "—"} tarihinden önceki son 10 gün içinde ${a.referenceAt ? new Date(a.referenceAt).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }) : "—"} tarihinde ${formatTL(a.referencePrice)} fiyatla satılmıştır. Güncel fiyat ${formatTL(a.price)} olup bu referansa göre gerçek indirim oranı ${formatPct(Math.max(0, a.realPct ?? 0))} düzeyindedir.
 
 Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği'nin 1 Ağustos 2026'da yürürlüğe giren değişikliğiyle (madde 14/3) indirimden önceki fiyatın, indirimin başlangıç tarihinden önceki son 10 gün içinde uygulanan en düşük fiyat olması gerekmektedir. İlan edilen indirimin bu kurala uygunluğunun incelenmesini arz ederim.
 
