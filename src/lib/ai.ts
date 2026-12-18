@@ -37,10 +37,8 @@ async function generate(system: string, prompt: string, temperature = 0.4): Prom
       config: {
         systemInstruction: system,
         temperature,
-        maxOutputTokens: 1200,
-        // 2.5 modelleri varsayılan olarak "düşünür" ve bu jetonlar çıktı sınırından düşer;
-        // kısa metin işlerinde düşünmeyi kapatmazsak yanıt boş gelip şablona düşülebiliyor.
-        thinkingConfig: { thinkingBudget: 0 },
+        // Düşünen modellerde düşünme jetonları da bu sınırdan düşer; kısa metne yer kalsın.
+        maxOutputTokens: 4096,
       },
     });
     const text = res.text?.trim();
