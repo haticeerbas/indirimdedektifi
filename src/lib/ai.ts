@@ -41,7 +41,12 @@ async function generate(system: string, prompt: string, temperature = 0.4): Prom
         maxOutputTokens: 4096,
       },
     });
-    const text = res.text?.trim();
+    // Model yine de Markdown işareti koyarsa düz metne çevir: kutuda yıldız görünmesin.
+    const text = res.text
+      ?.replace(/\*\*(.+?)\*\*/g, "$1")
+      .replace(/^#+\s*/gm, "")
+      .replace(/ {2,}$/gm, "")
+      .trim();
     if (!text) console.error("[ai] Gemini boş yanıt döndü:", res.candidates?.[0]?.finishReason);
     return text || null;
   } catch (err) {
@@ -58,7 +63,7 @@ Kurallar:
 - Yasal süre 10 gündür (1 Ağustos 2026'dan beri). "30 gün" ifadesini asla kullanma.
 - Tutar ve yüzdeleri veride yazıldığı gibi kullan (₺1.699,95, %7). Tutarlara ek getirmen gerekirse
   "₺1.995 fiyatına" ya da "fiyatı ₺1.995 olan" gibi ek gerektirmeyen yapılar kullan.
-- Türkçe, sade ve kısa yaz. Markdown başlığı kullanma.`;
+- Türkçe, sade ve kısa yaz. Düz metin yaz: Markdown kullanma (**, #, madde imi yok).`;
 
 const trDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }) : null);
 const tl = (n: number | null | undefined) => (n == null ? null : formatTL(n));
